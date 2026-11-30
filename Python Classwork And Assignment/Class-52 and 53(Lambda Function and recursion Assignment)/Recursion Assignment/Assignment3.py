@@ -75,6 +75,7 @@ def length_string(n):
     return Count
 print(length_string("coding"))
 
+
 # Question-9
 Count = 0
 def length_string(n):

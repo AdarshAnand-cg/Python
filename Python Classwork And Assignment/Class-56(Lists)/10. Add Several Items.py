@@ -1,0 +1,5 @@
+length = int(input("Enter The Length of Numbers :"))
+numbers  = list(map(int,input("Enter The Numbers:-").split()))
+newNumber = list(map(int,input("Enter The Number you Want to add : ").split()))
+numbers.extend(newNumber)
+print(numbers)

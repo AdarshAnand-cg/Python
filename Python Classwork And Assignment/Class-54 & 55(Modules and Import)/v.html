@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COLDSTAR — BEYOND REFRESHMENT.</title>
+
+  <!-- Google Fonts: Space Grotesk, Syncopate & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#050B1A',
+            deepspace: '#081A36',
+            iceblue: '#00BFFF',
+            glacier: '#7DEBFF',
+            arctic: '#F5FAFF',
+            silver: '#BFC9D6',
+          },
+          fontFamily: {
+            display: ['Syncopate', 'sans-serif'],
+            heading: ['Space Grotesk', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --accent: #00BFFF;
+      --accent-glow: rgba(0, 191, 255, 0.35);
+      --bg-primary: #050B1A;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #050B1A;
+      color: #F5FAFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050B1A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00BFFF, #081A36);
+      border-radius: 999px;
+    }
+
+    /* Metallic Text Gradients */
+    .text-metallic {
+      background: linear-gradient(135deg, #FFFFFF 0%, #BFC9D6 45%, #7DEBFF 75%, #FFFFFF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .text-ice-gradient {
+      background: linear-gradient(90deg, #7DEBFF 0%, #00BFFF 50%, #F5FAFF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: rgba(8, 26, 54, 0.42);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(191, 201, 214, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(0, 191, 255, 0.45);
+      box-shadow: 0 25px 60px rgba(0, 191, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Fixed 3D Canvas Layer */
+    #webgl-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Volumetric Ambient Glow */
+    #ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 191, 255, 0.14) 0%, rgba(8, 26, 54, 0.5) 45%, #050B1A 85%);
+      transition: background 0.9s ease;
+    }
+
+    /* Main Content Layer above Canvas */
+    main, footer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Preloader Animations */
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; transform: scale(0.98); }
+      50% { opacity: 0.9; transform: scale(1.03); }
+    }
+    .ring-spin {
+      animation: spinRing 3.2s linear infinite;
+    }
+    .ring-spin-reverse {
+      animation: spinRing 5s linear infinite reverse;
+    }
+
+    /* Subtle Scanline Grid Texture */
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(125, 235, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(125, 235, 255, 0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Story Beat Cards */
+    .story-step {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Button Shimmer */
+    .btn-ice {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #00BFFF 0%, #0080CC 100%);
+      color: #050B1A;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-ice:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 191, 255, 0.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring-spin, .ring-spin-reverse {
+        animation: none !important;
+      }
+      * {
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-iceblue selection:text-midnight">
+
+  <!-- =========================================================
+       01. CINEMATIC PRELOADER
+  ========================================================== -->
+  <div id="preloader" class="fixed inset-0 z-[100] bg-[#050B1A] flex flex-col items-center justify-center transition-opacity duration-700">
+    <canvas id="preloader-particles" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative flex items-center justify-center w-56 h-56 sm:w-64 sm:h-64">
+      <!-- Outer Rotating Energy Ring -->
+      <svg class="absolute inset-0 w-full h-full ring-spin" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="iceRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00BFFF" stop-opacity="1" />
+            <stop offset="50%" stop-color="#7DEBFF" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#00BFFF" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(191,201,214,0.1)" stroke-width="1.5" />
+        <circle cx="100" cy="100" r="88" fill="none" stroke="url(#iceRingGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="280 260" />
+      </svg>
+
+      <!-- Inner Counter-Rotating Arc -->
+      <svg class="absolute inset-4 w-[calc(100%-2rem)] h-[calc(100%-2rem)] ring-spin-reverse" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(125,235,255,0.28)" stroke-width="1" stroke-dasharray="40 35 10 35" />
+      </svg>
+
+      <!-- Center Brand Emblem -->
+      <div class="text-center z-10 px-4">
+        <div class="inline-flex items-center justify-center w-10 h-10 mb-2 rounded-full border border-glacier/30 bg-deepspace/70">
+          <svg class="w-5 h-5 text-iceblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <div class="font-display text-lg sm:text-xl font-bold tracking-[0.25em] text-metallic">COLDSTAR</div>
+        <div id="loader-percent" class="mt-2 font-heading text-xs tracking-[0.35em] text-glacier">0%</div>
+      </div>
+    </div>
+
+    <p class="mt-8 text-[11px] uppercase tracking-[0.32em] text-silver/70 animate-pulse">
+      Initializing Cryo-Carbonation Engine
+    </p>
+  </div>
+
+  <!-- =========================================================
+       02. AMBIENT BACKDROP & PERSISTENT 3D WEBGL STAGE
+  ========================================================== -->
+  <div id="ambient-backdrop"></div>
+  <div id="webgl-stage" aria-hidden="true"></div>
+
+  <!-- WebGL Fallback Banner (only shown if WebGL unavailable) -->
+  <div id="webgl-fallback" class="hidden fixed bottom-4 left-4 z-50 glass-panel px-4 py-2 rounded-xl text-xs text-glacier">
+    3D hardware acceleration unavailable — displaying high-contrast studio mode.
+  </div>
+
+  <!-- =========================================================
+       03. FLOATING NAVIGATION BAR
+  ========================================================== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-5 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto flex items-center justify-between rounded-2xl px-4 sm:px-6 py-3 transition-all duration-500" id="navbar-inner">
+      <!-- Left: Brand Logo -->
+      <a href="#hero" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-iceblue/30 to-deepspace border border-glacier/40 flex items-center justify-center shadow-lg shadow-iceblue/15 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-glacier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display text-sm sm:text-base font-bold tracking-[0.22em] text-metallic">COLDSTAR</span>
+          <span class="text-[9px] tracking-[0.3em] text-glacier/80 uppercase hidden sm:block">Beyond Refreshment</span>
+        </div>
+      </a>
+
+      <!-- Center: Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-8 text-xs font-heading uppercase tracking-[0.2em] text-silver">
+        <a href="#hero" data-nav="hero" class="nav-link hover:text-glacier transition-colors py-1 relative">Home</a>
+        <a href="#story-experience" data-nav="story-experience" class="nav-link hover:text-glacier transition-colors py-1 relative">Experience</a>
+        <a href="#flavor-explorer" data-nav="flavor-explorer" class="nav-link hover:text-glacier transition-colors py-1 relative">Flavors</a>
+        <a href="#collection" data-nav="collection" class="nav-link hover:text-glacier transition-colors py-1 relative">Collection</a>
+        <a href="#brand-story" data-nav="brand-story" class="nav-link hover:text-glacier transition-colors py-1 relative">Our Story</a>
+      </nav>
+
+      <!-- Right: Cart & Explore Actions -->
+      <div class="flex items-center gap-3">
+        <button id="cart-trigger" aria-label="Open shopping cart" class="relative p-2.5 rounded-xl glass-panel hover:border-iceblue/50 transition-all text-arctic group">
+          <i data-lucide="shopping-bag" class="w-5 h-5 group-hover:text-glacier transition-colors"></i>
+          <span id="cart-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-iceblue text-midnight font-bold text-[11px] flex items-center justify-center shadow-md shadow-iceblue/50">0</span>
+        </button>
+
+        <a href="#collection" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-ice text-xs uppercase">
+          <span>Explore</span>
+          <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-xl glass-panel text-arctic">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden mt-3 mx-auto max-w-7xl glass-panel rounded-2xl p-6 border border-glacier/20">
+      <div class="flex flex-col gap-4 font-heading uppercase tracking-[0.2em] text-sm">
+        <a href="#hero" class="mobile-nav-link py-2 text-arctic hover:text-glacier">Home</a>
+        <a href="#story-experience" class="mobile-nav-link py-2 text-arctic hover:text-glacier">Experience</a>
+        <a href="#flavor-explorer" class="mobile-nav-link py-2 text-arctic hover:text-glacier">Flavors</a>
+        <a href="#collection" class="mobile-nav-link py-2 text-arctic hover:text-glacier">Collection</a>
+        <a href="#brand-story" class="mobile-nav-link py-2 text-arctic hover:text-glacier">Our Story</a>
+        <a href="#contact" class="mobile-nav-link py-2 text-arctic hover:text-glacier">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN SCROLLABLE EXPERIENCE
+  ========================================================== -->
+  <main>
+
+    <!-- =======================================================
+         04. HERO SECTION — THE COLDSTAR REVEAL
+    ======================================================== -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-28 pb-16 px-6 sm:px-12">
+      <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Editorial Copy -->
+        <div class="lg:col-span-6 space-y-6 z-10">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-panel border border-iceblue/30">
+            <span class="w-2 h-2 rounded-full bg-iceblue animate-ping"></span>
+            <span class="text-[11px] font-heading uppercase tracking-[0.25em] text-glacier">Next-Gen Carbonated Refreshment</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.05]">
+            <span class="block text-metallic">COLDSTAR</span>
+            <span class="block text-xl sm:text-3xl xl:text-4xl mt-3 tracking-[0.14em] text-ice-gradient">BEYOND REFRESHMENT.</span>
+          </h1>
+
+          <p class="text-silver/90 text-base sm:text-lg max-w-xl leading-relaxed font-light">
+            Discover a new dimension of refreshment. Bold flavors. Icy sensations. Unforgettable moments engineered in brushed aluminum and sculpted glass.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#story-experience" class="btn-ice px-7 py-4 rounded-xl text-xs sm:text-sm uppercase inline-flex items-center gap-2.5">
+              <span>Explore The Experience</span>
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </a>
+            <a href="#flavor-explorer" class="px-7 py-4 rounded-xl glass-panel hover:border-glacier/60 text-arctic font-heading text-xs sm:text-sm uppercase tracking-[0.15em] transition-all inline-flex items-center gap-2">
+              <span>Discover Our Flavors</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-glacier"></i>
+            </a>
+          </div>
+
+          <!-- Quick Telemetry Badges -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-silver/10 max-w-md">
+            <div>
+              <div class="font-heading text-lg sm:text-xl font-bold text-arctic">5</div>
+              <div class="text-[11px] uppercase tracking-widest text-silver/70">Signature Profiles</div>
+            </div>
+            <div>
+              <div class="font-heading text-lg sm:text-xl font-bold text-glacier">-2°C</div>
+              <div class="text-[11px] uppercase tracking-widest text-silver/70">Optimal Serve</div>
+            </div>
+            <div>
+              <div class="font-heading text-lg sm:text-xl font-bold text-arctic">4 Formats</div>
+              <div class="text-[11px] uppercase tracking-widest text-silver/70">Can & Glass</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Hint Area (3D Product floats in center-right on desktop) -->
+        <div class="lg:col-span-6 flex flex-col items-center lg:items-end justify-end min-h-[340px] lg:min-h-[520px] pointer-events-none">
+          <div class="glass-panel px-4 py-2.5 rounded-2xl border border-glacier/20 text-right hidden sm:block">
+            <div class="text-[10px] uppercase tracking-[0.25em] text-glacier">Interactive 3D Stage</div>
+            <div class="text-xs text-silver/80 mt-0.5">Move cursor to inspect • Scroll to initiate sequence</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll Indicator -->
+      <a href="#story-experience" class="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-silver/70 hover:text-glacier transition-colors">
+        <span class="text-[10px] font-heading uppercase tracking-[0.3em]">Scroll To Awaken</span>
+        <div class="w-5 h-8 rounded-full border border-silver/30 flex justify-center p-1">
+          <div class="w-1 h-2 rounded-full bg-iceblue animate-bounce"></div>
+        </div>
+      </a>
+    </section>
+
+    <!-- =======================================================
+         05. CINEMATIC 7-SCENE SCROLL STORYTELLING
+    ======================================================== -->
+    <section id="story-experience" class="relative">
+      <!-- Fixed HUD Progress Indicator during Storytelling -->
+      <div id="story-hud" class="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-30 hidden md:flex flex-col items-end gap-3 opacity-0 transition-opacity duration-500 pointer-events-none">
+        <div class="text-[10px] font-heading uppercase tracking-[0.28em] text-glacier mb-1" id="story-scene-tag">SCENE 01 / 07</div>
+        <div class="flex flex-col gap-2" id="story-dots">
+          <span class="w-2 h-6 rounded-full bg-iceblue transition-all duration-300" data-dot="0"></span>
+          <span class="w-2 h-2 rounded-full bg-silver/30 transition-all duration-300" data-dot="1"></span>
+          <span class="w-2 h-2 rounded-full bg-silver/30 transition-all duration-300" data-dot="2"></span>
+          <span class="w-2 h-2 rounded-full bg-silver/30 transition-all duration-300" data-dot="3"></span>
+          <span class="w-2 h-2 rounded-full bg-silver/30 transition-all duration-300" data-dot="4"></span>
+          <span class="w-2 h-2 rounded-full bg-silver/30 transition-all duration-300" data-dot="5"></span>
+          <span class="w-2 h-2 rounded-full bg-silver/30 transition-all duration-300" data-dot="6"></span>
+        </div>
+      </div>
+
+      <!-- SCENE 1: PRODUCT AWAKENING -->
+      <div id="scene-1" class="story-step px-6 sm:px-12">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-5 glass-panel p-7 sm:p-9 rounded-3xl border-l-2 border-l-iceblue">
+            <span class="text-xs font-heading uppercase tracking-[0.28em] text-glacier">01 — Product Awakening</span>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold mt-3 text-metallic leading-tight">
+              SCULPTED IN BRUSHED ALLOY.
+            </h2>
+            <p class="text-silver/85 mt-4 text-sm sm:text-base leading-relaxed">
+              Every curve of the COLDSTAR vessel is engineered to lock in crisp carbonation and sub-zero chill. Watch specular light sweep across micro-condensation droplets as the can awakens.
+            </p>
+            <div class="mt-6 flex items-center gap-3 text-xs text-glacier font-heading uppercase tracking-widest">
+              <i data-lucide="droplets" class="w-4 h-4"></i>
+              <span>Cryo-Condensation Surface Finish</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: THE ICE EXPERIENCE -->
+      <div id="scene-2" class="story-step px-6 sm:px-12">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-start-8 lg:col-span-5 glass-panel p-7 sm:p-9 rounded-3xl border-r-2 border-r-glacier">
+            <span class="text-xs font-heading uppercase tracking-[0.28em] text-glacier">02 — The Ice Experience</span>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold mt-3 text-ice-gradient leading-tight">
+              PURE CHILL. PURE ENERGY.
+            </h2>
+            <p class="text-silver/85 mt-4 text-sm sm:text-base leading-relaxed">
+              Surrounded by suspended glacier crystals and hyper-fine effervescence, COLDSTAR transforms ordinary hydration into an arctic sensory surge.
+            </p>
+            <div class="mt-6 grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-midnight/60 border border-glacier/20">
+                <div class="text-glacier font-bold">GLACIER CLARITY</div>
+                <div class="text-silver/70 mt-1">Triple-filtered sparkling base</div>
+              </div>
+              <div class="p-3 rounded-xl bg-midnight/60 border border-glacier/20">
+                <div class="text-glacier font-bold">MICRO-BUBBLE</div>
+                <div class="text-silver/70 mt-1">Velvety high-pressure fizz</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: THE EXPLOSION -->
+      <div id="scene-3" class="story-step px-6 sm:px-12">
+        <div class="max-w-7xl mx-auto w-full flex flex-col items-center text-center">
+          <div class="glass-panel px-8 py-8 sm:px-12 sm:py-10 rounded-3xl max-w-2xl border border-iceblue/30">
+            <span class="text-xs font-heading uppercase tracking-[0.3em] text-glacier">03 — Kinetic Burst</span>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold mt-3 text-metallic">
+              FEEL THE FREEZE. OWN THE MOMENT.
+            </h2>
+            <p class="text-silver/85 mt-4 text-sm sm:text-base leading-relaxed">
+              When the tab snaps, a radial wave of crystalline ice shards and crisp citrus aromatics erupts outward—captured in suspended zero-gravity motion.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: INSIDE THE EXPERIENCE (EXPLODED VIEW) -->
+      <div id="scene-4" class="story-step px-6 sm:px-12">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          <div class="lg:col-span-5 glass-panel p-7 sm:p-9 rounded-3xl border border-glacier/30">
+            <span class="text-xs font-heading uppercase tracking-[0.28em] text-glacier">04 — Inside The Experience</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-3 text-metallic">
+              ANATOMY OF REFRESHMENT.
+            </h2>
+            <p class="text-silver/85 mt-3 text-sm leading-relaxed">
+              Precision-sealed aluminum unlocks an effervescent core crafted with clean, transparent ingredients and zero artificial heaviness.
+            </p>
+
+            <!-- Clean Ingredient Callouts (No unsupported health claims) -->
+            <div class="mt-6 space-y-3">
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-midnight/65 border border-silver/10">
+                <span class="w-2.5 h-2.5 rounded-full bg-iceblue mt-1.5 shrink-0"></span>
+                <div>
+                  <div class="text-xs font-heading uppercase tracking-wider text-arctic">01. Sparkling Glacier Water</div>
+                  <div class="text-xs text-silver/70">Purified water infused with fine, persistent carbonation.</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-midnight/65 border border-silver/10">
+                <span class="w-2.5 h-2.5 rounded-full bg-glacier mt-1.5 shrink-0"></span>
+                <div>
+                  <div class="text-xs font-heading uppercase tracking-wider text-arctic">02. Natural Botanical & Citrus Essences</div>
+                  <div class="text-xs text-silver/70">Cold-extracted aromatic oils for a crisp, vibrant finish.</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-xl bg-midnight/65 border border-silver/10">
+                <span class="w-2.5 h-2.5 rounded-full bg-silver mt-1.5 shrink-0"></span>
+                <div>
+                  <div class="text-xs font-heading uppercase tracking-wider text-arctic">03. Balanced Light Sweetness</div>
+                  <div class="text-xs text-silver/70">Formulated for effortless, ultra-clean drinkability.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: FLAVOR TRANSFORMATION -->
+      <div id="scene-5" class="story-step px-6 sm:px-12">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-start-8 lg:col-span-5 glass-panel p-7 sm:p-9 rounded-3xl border border-iceblue/30">
+            <span class="text-xs font-heading uppercase tracking-[0.28em] text-glacier">05 — Spectrum Shift</span>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold mt-3 text-metallic">
+              FIVE WORLDS OF FLAVOR.
+            </h2>
+            <p class="text-silver/85 mt-4 text-sm sm:text-base leading-relaxed">
+              From the electric arctic crispness of Original to Neon Lemon, Solar Orange, Ultraviolet Berry, and Glacier Mint—each edition radiates its own chromatic energy.
+            </p>
+            <div id="story-flavor-pill" class="mt-6 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-midnight/80 border border-glacier/40">
+              <span id="story-flavor-dot" class="w-3 h-3 rounded-full bg-[#00BFFF]"></span>
+              <span id="story-flavor-label" class="font-heading text-xs uppercase tracking-[0.22em] text-arctic">COLDSTAR ORIGINAL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 6: BOTTLE & CAN COLLECTION -->
+      <div id="scene-6" class="story-step px-6 sm:px-12">
+        <div class="max-w-7xl mx-auto w-full flex flex-col justify-between min-h-[75vh] py-12">
+          <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-xl mx-auto text-center">
+            <span class="text-xs font-heading uppercase tracking-[0.28em] text-glacier">06 — Dual Architecture</span>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold mt-2 text-metallic">
+              SLEEK CAN. SCULPTED BOTTLE.
+            </h2>
+            <p class="text-silver/85 mt-3 text-sm">
+              Available in agile 250 ml &amp; 330 ml brushed aluminum cans alongside 500 ml &amp; 750 ml crystal-clear glass bottles.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 max-w-2xl mx-auto w-full mt-auto">
+            <div class="glass-panel p-4 rounded-2xl text-center border-t-2 border-t-iceblue">
+              <div class="font-heading text-sm font-bold text-arctic">ALUMINUM CANS</div>
+              <div class="text-xs text-glacier mt-1">250 ML • 330 ML</div>
+            </div>
+            <div class="glass-panel p-4 rounded-2xl text-center border-t-2 border-t-glacier">
+              <div class="font-heading text-sm font-bold text-arctic">GLASS BOTTLES</div>
+              <div class="text-xs text-glacier mt-1">500 ML • 750 ML</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 7: FINAL PRODUCT MOMENT -->
+      <div id="scene-7" class="story-step px-6 sm:px-12">
+        <div class="max-w-7xl mx-auto w-full flex flex-col items-center text-center">
+          <div class="glass-panel p-8 sm:p-12 rounded-3xl max-w-2xl border border-glacier/40 shadow-2xl">
+            <span class="text-xs font-heading uppercase tracking-[0.3em] text-glacier">07 — The Convergence</span>
+            <h2 class="font-display text-2xl sm:text-5xl font-bold mt-3 text-metallic leading-tight">
+              THE WORLD IS YOURS TO REFRESH.
+            </h2>
+            <p class="text-silver/85 mt-4 text-sm sm:text-base">
+              One sip. A whole new universe. Customize your edition below or explore the full COLDSTAR lineup.
+            </p>
+            <div class="mt-7 flex flex-wrap justify-center gap-4">
+              <a href="#flavor-explorer" class="btn-ice px-8 py-4 rounded-xl text-xs uppercase">Explore Coldstar</a>
+              <a href="#collection" class="px-8 py-4 rounded-xl glass-panel hover:border-glacier text-xs font-heading uppercase tracking-widest">Shop All Sizes</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         06. INTERACTIVE 3D FLAVOR EXPLORER
+    ======================================================== -->
+    <section id="flavor-explorer" class="relative py-28 px-6 sm:px-12 border-t border-silver/10 bg-gradient-to-b from-transparent via-midnight/75 to-midnight/95">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <span class="text-xs font-heading uppercase tracking-[0.3em] text-glacier">Interactive 3D Lab</span>
+            <h2 class="font-display text-3xl sm:text-5xl font-bold mt-2 text-metallic">FLAVOR EXPLORER</h2>
+          </div>
+          <p class="text-silver/80 max-w-md text-sm">
+            Select an edition to trigger a live 3D material, label, and atmospheric lighting transformation on the COLDSTAR vessel.
+          </p>
+        </div>
+
+        <!-- Flavor Selector Pills -->
+        <div id="flavor-tabs" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-10">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Active Flavor Showcase Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left: Live Flavor Telemetry & Notes -->
+          <div class="lg:col-span-5 glass-panel p-7 sm:p-9 rounded-3xl space-y-6" id="flavor-detail-card">
+            <div class="flex items-center justify-between">
+              <span id="explorer-edition-badge" class="px-3 py-1 rounded-full text-[11px] font-heading uppercase tracking-widest bg-iceblue/20 text-glacier border border-iceblue/40">
+                EDITION 01
+              </span>
+              <span id="explorer-temp" class="text-xs font-heading text-silver">SERVE AT -2°C</span>
+            </div>
+
+            <div>
+              <h3 id="explorer-title" class="font-display text-2xl sm:text-3xl font-bold text-arctic">COLDSTAR ORIGINAL</h3>
+              <p id="explorer-tagline" class="text-xs font-heading uppercase tracking-[0.22em] text-glacier mt-1">ELECTRIC ARCTIC CRISP</p>
+            </div>
+
+            <p id="explorer-desc" class="text-silver/85 text-sm leading-relaxed">
+              Our flagship signature blend. Ultra-crisp glacier carbonation layered with subtle alpine citrus zest and a clean, sub-zero finish.
+            </p>
+
+            <!-- Sensory Profile Bars -->
+            <div class="space-y-3 pt-2">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-silver uppercase tracking-wider">Chill Intensity</span>
+                  <span id="stat-chill-val" class="text-glacier font-bold">96%</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-midnight overflow-hidden">
+                  <div id="stat-chill-bar" class="h-full rounded-full bg-iceblue transition-all duration-500" style="width: 96%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-silver uppercase tracking-wider">Citrus / Botanical Brightness</span>
+                  <span id="stat-citrus-val" class="text-glacier font-bold">84%</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-midnight overflow-hidden">
+                  <div id="stat-citrus-bar" class="h-full rounded-full bg-glacier transition-all duration-500" style="width: 84%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-silver uppercase tracking-wider">Effervescence</span>
+                  <span id="stat-fizz-val" class="text-glacier font-bold">98%</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-midnight overflow-hidden">
+                  <div id="stat-fizz-bar" class="h-full rounded-full bg-arctic transition-all duration-500" style="width: 98%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 flex flex-wrap items-center gap-3">
+              <button id="explorer-add-btn" class="btn-ice px-6 py-3.5 rounded-xl text-xs uppercase inline-flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add 330ml Can — $3.99</span>
+              </button>
+              <button id="explorer-spin-btn" class="px-4 py-3.5 rounded-xl glass-panel hover:border-glacier/50 text-xs font-heading uppercase tracking-wider text-arctic inline-flex items-center gap-2">
+                <i data-lucide="rotate-3d" class="w-4 h-4 text-glacier"></i>
+                <span>360° Spin</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Open Stage Window so the persistent 3D model is unobstructed & prominent -->
+          <div class="lg:col-span-7 min-h-[380px] sm:min-h-[460px] rounded-3xl border border-silver/15 bg-midnight/25 backdrop-blur-[2px] relative flex flex-col justify-between p-6">
+            <div class="flex justify-between items-center text-[11px] font-heading uppercase tracking-[0.22em] text-silver/70">
+              <span>LIVE WEBGL RENDER • PBR METALLIC SHADER</span>
+              <span id="explorer-hex-code" class="text-glacier">#00BFFF</span>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-end gap-3 mt-auto">
+              <div class="glass-panel px-4 py-2.5 rounded-xl text-xs text-silver">
+                <span class="text-glacier font-semibold">Tasting Notes:</span>
+                <span id="explorer-notes">Glacier Mint Leaf, Yuzu Mist, Crisp Mineral Sparkle</span>
+              </div>
+              <button id="toggle-vessel-btn" class="glass-panel px-4 py-2.5 rounded-xl text-xs font-heading uppercase tracking-wider text-arctic hover:border-glacier transition-all flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-glacier"></i>
+                <span id="vessel-mode-label">Switch to Glass Bottle</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         07. PRODUCT COLLECTION — PREMIUM E-COMMERCE CATALOG
+    ======================================================== -->
+    <section id="collection" class="relative py-28 px-6 sm:px-12 bg-[#050B1A]/95 border-t border-silver/10">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <span class="text-xs font-heading uppercase tracking-[0.3em] text-glacier">Direct From The Cold Vault</span>
+            <h2 class="font-display text-3xl sm:text-5xl font-bold mt-2 text-metallic">THE COLLECTION</h2>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="flex flex-wrap gap-2" id="catalog-filters">
+            <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-heading uppercase tracking-wider bg-iceblue text-midnight font-bold">All Editions</button>
+            <button data-filter="can" class="filter-btn px-4 py-2 rounded-xl text-xs font-heading uppercase tracking-wider glass-panel text-silver hover:text-arctic">Aluminum Cans</button>
+            <button data-filter="bottle" class="filter-btn px-4 py-2 rounded-xl text-xs font-heading uppercase tracking-wider glass-panel text-silver hover:text-arctic">Glass Bottles</button>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          <!-- Cards rendered dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         08. BRAND STORY & WHY COLDSTAR
+    ======================================================== -->
+    <section id="brand-story" class="relative py-28 px-6 sm:px-12 bg-gradient-to-b from-[#050B1A] via-[#081A36]/75 to-[#050B1A] border-t border-silver/10 cyber-grid">
+      <div class="max-w-7xl mx-auto">
+        <!-- Editorial Brand Manifesto -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24">
+          <div class="lg:col-span-7 space-y-6">
+            <span class="text-xs font-heading uppercase tracking-[0.3em] text-glacier">Brand Philosophy</span>
+            <h2 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-metallic leading-[1.08]">
+              NOT JUST A DRINK.<br />A STATE OF MIND.
+            </h2>
+            <p class="text-silver/90 text-base sm:text-lg leading-relaxed">
+              COLDSTAR was conceived at the intersection of industrial design, sensory precision, and futuristic refreshment culture. We believe a cold beverage should look like an artifact from tomorrow and taste like pure, unapologetic clarity.
+            </p>
+            <p class="text-silver/75 text-sm sm:text-base leading-relaxed">
+              From tactile brushed-aluminum cans to architectural flint-glass bottles, every detail is calibrated to elevate the moment you crack the seal.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="glass-panel p-8 rounded-3xl border border-glacier/25 relative overflow-hidden">
+              <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-iceblue/15 blur-2xl"></div>
+              <div class="font-display text-xs tracking-[0.3em] text-glacier uppercase mb-4">COLDSTAR MANIFESTO</div>
+              <blockquote class="font-heading text-xl sm:text-2xl font-medium text-arctic leading-snug">
+                “One sip. A whole new universe. Designed for creators, night owls, and pioneers who refuse the ordinary.”
+              </blockquote>
+              <div class="mt-6 pt-6 border-t border-silver/15 flex items-center justify-between text-xs text-silver">
+                <span>EST. 2026 • CONCEPT BEVERAGE LAB</span>
+                <span class="text-glacier font-heading">SERIES 01</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY COLDSTAR — 4 Feature Cards -->
+        <div class="mb-10">
+          <span class="text-xs font-heading uppercase tracking-[0.3em] text-glacier">Engineered Distinction</span>
+          <h3 class="font-display text-2xl sm:text-4xl font-bold mt-2 text-arctic">WHY COLDSTAR?</h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="glass-panel glass-card-hover p-7 rounded-3xl flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-iceblue/15 border border-iceblue/30 flex items-center justify-center text-glacier mb-6">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-heading text-lg font-bold text-arctic">Bold Flavor Collection</h4>
+              <p class="text-silver/80 text-sm mt-2 leading-relaxed">
+                Five distinct flavor architectures crafted with vibrant citrus, berry, and cooling botanical profiles.
+              </p>
+            </div>
+            <div class="mt-6 text-[11px] font-heading uppercase tracking-widest text-glacier">01 / Sensory</div>
+          </div>
+
+          <div class="glass-panel glass-card-hover p-7 rounded-3xl flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-iceblue/15 border border-iceblue/30 flex items-center justify-center text-glacier mb-6">
+                <i data-lucide="shield" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-heading text-lg font-bold text-arctic">Distinctive Packaging</h4>
+              <p class="text-silver/80 text-sm mt-2 leading-relaxed">
+                Metallic-finish cans and sculpted glass vessels designed for tactile grip and visual presence.
+              </p>
+            </div>
+            <div class="mt-6 text-[11px] font-heading uppercase tracking-widest text-glacier">02 / Vessel</div>
+          </div>
+
+          <div class="glass-panel glass-card-hover p-7 rounded-3xl flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-iceblue/15 border border-iceblue/30 flex items-center justify-center text-glacier mb-6">
+                <i data-lucide="layers" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-heading text-lg font-bold text-arctic">Multiple Packaging Sizes</h4>
+              <p class="text-silver/80 text-sm mt-2 leading-relaxed">
+                Tailored to every occasion across 250 ml, 330 ml, 500 ml, and 750 ml formats.
+              </p>
+            </div>
+            <div class="mt-6 text-[11px] font-heading uppercase tracking-widest text-glacier">03 / Versatility</div>
+          </div>
+
+          <div class="glass-panel glass-card-hover p-7 rounded-3xl flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-iceblue/15 border border-iceblue/30 flex items-center justify-center text-glacier mb-6">
+                <i data-lucide="snowflake" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-heading text-lg font-bold text-arctic">Everyday Refreshment</h4>
+              <p class="text-silver/80 text-sm mt-2 leading-relaxed">
+                Crisp, balanced carbonation engineered to deliver an exhilarating chill from first sip to last.
+              </p>
+            </div>
+            <div class="mt-6 text-[11px] font-heading uppercase tracking-widest text-glacier">04 / Experience</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         09. CONTACT CTA SECTION
+    ======================================================== -->
+    <section id="contact" class="relative py-28 px-6 sm:px-12 bg-[#050B1A] border-t border-silver/10">
+      <div class="max-w-5xl mx-auto glass-panel rounded-[2rem] p-8 sm:p-14 text-center relative overflow-hidden border border-glacier/30">
+        <div class="absolute inset-0 bg-gradient-to-tr from-iceblue/10 via-transparent to-glacier/10 pointer-events-none"></div>
+        <span class="text-xs font-heading uppercase tracking-[0.32em] text-glacier">Join The Universe</span>
+        <h2 class="font-display text-2xl sm:text-5xl font-bold mt-4 text-metallic leading-tight">
+          READY TO FEEL THE COLDSTAR EXPERIENCE?
+        </h2>
+        <p class="text-silver/85 max-w-xl mx-auto mt-4 text-sm sm:text-base">
+          Interested in retail partnerships, private events, or wholesale inquiries? Connect with the COLDSTAR brand team or explore our flagship collection.
+        </p>
+
+        <div class="mt-8 flex flex-wrap justify-center gap-4">
+          <a href="#collection" class="btn-ice px-8 py-4 rounded-xl text-xs uppercase">Explore Products</a>
+          <button id="open-contact-modal" class="px-8 py-4 rounded-xl glass-panel hover:border-glacier text-xs font-heading uppercase tracking-widest text-arctic">
+            Contact Our Team
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       10. FOOTER WITH ANIMATED ICY-BLUE WAVE
+  ========================================================== -->
+  <footer class="relative bg-[#040814] pt-16 pb-12 px-6 sm:px-12 overflow-hidden border-t border-silver/10">
+    <!-- Animated SVG Icy-Blue Wave -->
+    <div class="w-full overflow-hidden leading-none mb-12 opacity-60">
+      <svg class="w-full h-12" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,60 C300,120 450,0 600,60 C750,120 900,0 1200,60 L1200,120 L0,120 Z" fill="rgba(0,191,255,0.12)"></path>
+        <path d="M0,75 C250,20 500,110 750,55 C950,15 1100,85 1200,70" fill="none" stroke="#00BFFF" stroke-width="2"></path>
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-silver/10">
+      <div class="md:col-span-2 space-y-4">
+        <div class="font-display text-xl font-bold tracking-[0.25em] text-metallic">COLDSTAR</div>
+        <p class="text-silver/70 text-sm max-w-sm">
+          Premium futuristic carbonated cold beverages. Fictional brand concept created for interactive 3D digital product showcase.
+        </p>
+        <div class="text-xs text-glacier font-heading tracking-wider">hello@coldstar-beverage.example</div>
+      </div>
+
+      <div>
+        <h4 class="font-heading text-xs uppercase tracking-[0.25em] text-arctic mb-4">Navigation</h4>
+        <ul class="space-y-2.5 text-sm text-silver/75">
+          <li><a href="#hero" class="hover:text-glacier transition-colors">Home</a></li>
+          <li><a href="#story-experience" class="hover:text-glacier transition-colors">3D Experience</a></li>
+          <li><a href="#flavor-explorer" class="hover:text-glacier transition-colors">Flavor Explorer</a></li>
+          <li><a href="#collection" class="hover:text-glacier transition-colors">Product Collection</a></li>
+          <li><a href="#brand-story" class="hover:text-glacier transition-colors">Our Story</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-heading text-xs uppercase tracking-[0.25em] text-arctic mb-4">Editions</h4>
+        <ul class="space-y-2.5 text-sm text-silver/75">
+          <li><a href="#flavor-explorer" data-select-flavor="original" class="footer-flavor-link hover:text-glacier transition-colors">COLDSTAR Original</a></li>
+          <li><a href="#flavor-explorer" data-select-flavor="lemon" class="footer-flavor-link hover:text-glacier transition-colors">COLDSTAR Lemon</a></li>
+          <li><a href="#flavor-explorer" data-select-flavor="orange" class="footer-flavor-link hover:text-glacier transition-colors">COLDSTAR Orange</a></li>
+          <li><a href="#flavor-explorer" data-select-flavor="berry" class="footer-flavor-link hover:text-glacier transition-colors">COLDSTAR Berry</a></li>
+          <li><a href="#flavor-explorer" data-select-flavor="mint" class="footer-flavor-link hover:text-glacier transition-colors">COLDSTAR Mint</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-silver/60">
+      <div>© 2026 COLDSTAR BEVERAGE CO. All Rights Reserved. Fictional Brand Showcase.</div>
+      <div class="flex items-center gap-6">
+        <button data-legal="privacy" class="legal-trigger hover:text-glacier transition-colors">Privacy Policy</button>
+        <button data-legal="terms" class="legal-trigger hover:text-glacier transition-colors">Terms &amp; Conditions</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       11. SLIDE-OVER SHOPPING CART DRAWER
+  ========================================================== -->
+  <div id="cart-drawer-backdrop" class="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 z-[80] w-full max-w-md bg-[#061024] border-l border-glacier/25 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-6 border-b border-silver/15 flex items-center justify-between">
+      <div>
+        <h3 class="font-display text-base font-bold tracking-widest text-metallic">COLD VAULT CART</h3>
+        <p class="text-xs text-silver/70 mt-0.5"><span id="drawer-item-count">0</span> items selected</p>
+      </div>
+      <button id="close-cart" aria-label="Close cart" class="p-2 rounded-xl glass-panel hover:border-glacier text-silver hover:text-arctic">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Cart items injected here -->
+    </div>
+
+    <div class="p-6 border-t border-silver/15 bg-midnight/90 space-y-4">
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-silver">Estimated Subtotal</span>
+        <span id="cart-subtotal" class="font-heading text-xl font-bold text-glacier">$0.00</span>
+      </div>
+      <p class="text-[11px] text-silver/60">
+        Demo storefront: Cart persists locally. No live payment gateway is connected.
+      </p>
+      <button id="checkout-btn" class="w-full btn-ice py-4 rounded-xl text-xs uppercase disabled:opacity-40 disabled:pointer-events-none">
+        Proceed To Demo Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       12. PRODUCT QUICK-VIEW / CONTACT / LEGAL MODALS
+  ========================================================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div id="modal-content" class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-glacier/30 relative shadow-2xl">
+      <button id="close-modal" aria-label="Close modal" class="absolute top-5 right-5 p-2 rounded-xl glass-panel hover:border-glacier text-silver hover:text-arctic">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[95] glass-panel border border-glacier/50 px-5 py-3.5 rounded-2xl shadow-xl translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3">
+    <span class="w-2.5 h-2.5 rounded-full bg-iceblue"></span>
+    <span id="toast-message" class="text-xs font-heading uppercase tracking-wider text-arctic">Added to cart</span>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC: DATA, 3D WEBGL ENGINE, GSAP & COMMERCE
+  ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------
+      // 01. FLAVORS & CATALOG DATA
+      // -------------------------------------------------------
+      const FLAVORS = [
+        {
+          id: 'original',
+          edition: 'EDITION 01',
+          name: 'COLDSTAR ORIGINAL',
+          shortName: 'ORIGINAL',
+          tagline: 'ELECTRIC ARCTIC CRISP',
+          primaryHex: '#00BFFF',
+          secondaryHex: '#050B1A',
+          highlightHex: '#7DEBFF',
+          canBgTop: '#081A36',
+          canBgBottom: '#050B1A',
+          liquidColor: 0x00bfff,
+          particleColor: 0x7debff,
+          ambientGradient: 'radial-gradient(circle at 50% 45%, rgba(0, 191, 255, 0.20) 0%, rgba(8, 26, 54, 0.55) 48%, #050B1A 88%)',
+          description: 'Our signature flagship creation. Ultra-fine glacier carbonation layered with crisp alpine citrus mist and a sub-zero metallic finish.',
+          notes: 'Alpine Citrus Mist, Crisp Glacier Sparkle, Cool Mineral Finish',
+          stats: { chill: 96, citrus: 84, fizz: 98 },
+          ingredients: 'Carbonated Purified Water, Natural Citrus & Botanical Extracts, Citric Acid, Cane Sugar (Lightly Sweetened).'
+        },
+        {
+          id: 'lemon',
+          edition: 'EDITION 02',
+          name: 'COLDSTAR LEMON',
+          shortName: 'LEMON',
+          tagline: 'HIGH-VOLTAGE CITRUS SURGE',
+          primaryHex: '#E8FF00',
+          secondaryHex: '#102408',
+          highlightHex: '#76FF03',
+          canBgTop: '#1A2E05',
+          canBgBottom: '#071204',
+          liquidColor: 0xd8ff00,
+          particleColor: 0xe8ff00,
+          ambientGradient: 'radial-gradient(circle at 50% 45%, rgba(232, 255, 0, 0.16) 0%, rgba(16, 36, 8, 0.55) 48%, #050B1A 88%)',
+          description: 'Electric Meyer lemon zest fused with fresh lime leaf aromatics and razor-sharp effervescence for instant brightness.',
+          notes: 'Neon Meyer Lemon, Fresh Key Lime Zest, Frosted Mint Undertone',
+          stats: { chill: 92, citrus: 99, fizz: 95 },
+          ingredients: 'Carbonated Purified Water, Cold-Pressed Lemon & Lime Oils, Citric Acid, Natural Botanical Essence.'
+        },
+        {
+          id: 'orange',
+          edition: 'EDITION 03',
+          name: 'COLDSTAR ORANGE',
+          shortName: 'ORANGE',
+          tagline: 'SOLAR NECTAR OVERDRIVE',
+          primaryHex: '#FF6B00',
+          secondaryHex: '#2B0D00',
+          highlightHex: '#FFB800',
+          canBgTop: '#4A1C00',
+          canBgBottom: '#170700',
+          liquidColor: 0xff6b00,
+          particleColor: 0xffb800,
+          ambientGradient: 'radial-gradient(circle at 50% 45%, rgba(255, 107, 0, 0.18) 0%, rgba(74, 28, 0, 0.52) 48%, #050B1A 88%)',
+          description: 'Sun-drenched blood orange and golden mandarin peel balanced by an icy-cold sparkling finish that cuts straight through the heat.',
+          notes: 'Blood Orange Peel, Golden Mandarin, Chilled Amber Sparkle',
+          stats: { chill: 89, citrus: 96, fizz: 93 },
+          ingredients: 'Carbonated Purified Water, Valencia & Blood Orange Extracts, Natural Mandarin Essence, Citric Acid.'
+        },
+        {
+          id: 'berry',
+          edition: 'EDITION 04',
+          name: 'COLDSTAR BERRY',
+          shortName: 'BERRY',
+          tagline: 'ULTRAVIOLET COSMIC CRUSH',
+          primaryHex: '#9D4EDD',
+          secondaryHex: '#240046',
+          highlightHex: '#3A86FF',
+          canBgTop: '#240046',
+          canBgBottom: '#0E001F',
+          liquidColor: 0x9d4edd,
+          particleColor: 0xc77dff,
+          ambientGradient: 'radial-gradient(circle at 50% 45%, rgba(157, 78, 221, 0.20) 0%, rgba(36, 0, 70, 0.58) 48%, #050B1A 88%)',
+          description: 'Wild Nordic blueberry, blackcurrant, and electric violet botanicals suspended in a velvety, deep-space sparkling blend.',
+          notes: 'Wild Nordic Blueberry, Blackcurrant, Electric Violet Mist',
+          stats: { chill: 94, citrus: 88, fizz: 94 },
+          ingredients: 'Carbonated Purified Water, Natural Blueberry & Blackcurrant Extracts, Hibiscus Essence, Tartaric Acid.'
+        },
+        {
+          id: 'mint',
+          edition: 'EDITION 05',
+          name: 'COLDSTAR MINT',
+          shortName: 'MINT',
+          tagline: 'SUB-ZERO GLACIER WAVE',
+          primaryHex: '#00F5D4',
+          secondaryHex: '#042925',
+          highlightHex: '#00BBF9',
+          canBgTop: '#05332E',
+          canBgBottom: '#031716',
+          liquidColor: 0x00f5d4,
+          particleColor: 0x72efdd,
+          ambientGradient: 'radial-gradient(circle at 50% 45%, rgba(0, 245, 212, 0.18) 0%, rgba(4, 41, 37, 0.56) 48%, #050B1A 88%)',
+          description: 'Crushed glacier spearmint and cool cucumber essence supercharged with icy turquoise carbonation for pure cooling clarity.',
+          notes: 'Crushed Glacier Spearmint, White Cucumber, Turquoise Ice',
+          stats: { chill: 100, citrus: 79, fizz: 96 },
+          ingredients: 'Carbonated Purified Water, Distilled Spearmint & Peppermint Leaf Oils, Cucumber Essence, Citric Acid.'
+        }
+      ];
+
+      const VARIANTS = [
+        { id: '250ml', label: '250 ml Can', type: 'can', price: 3.49 },
+        { id: '330ml', label: '330 ml Can', type: 'can', price: 3.99 },
+        { id: '500ml', label: '500 ml Bottle', type: 'bottle', price: 4.99 },
+        { id: '750ml', label: '750 ml Bottle', type: 'bottle', price: 6.49 }
+      ];
+
+      // -------------------------------------------------------
+      // 02. STATE MANAGEMENT & LOCAL STORAGE CART
+      // -------------------------------------------------------
+      let activeFlavorId = 'original';
+      let explorerVesselType = 'can'; // 'can' | 'bottle'
+      let cart = [];
+
+      try {
+        const saved = localStorage.getItem('coldstar_cart_v1');
+        if (saved) cart = JSON.parse(saved);
+      } catch (e) {
+        cart = [];
+      }
+
+      function saveCart() {
+        try {
+          localStorage.setItem('coldstar_cart_v1', JSON.stringify(cart));
+        } catch (e) {}
+        renderCart();
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        toast.classList.remove('translate-y-24', 'opacity-0');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+          toast.classList.add('translate-y-24', 'opacity-0');
+        }, 2600);
+      }
+
+      function addToCart(flavorId, variantId) {
+        const flavor = FLAVORS.find(f => f.id === flavorId) || FLAVORS[0];
+        const variant = VARIANTS.find(v => v.id === variantId) || VARIANTS[1];
+        const key = `${flavor.id}_${variant.id}`;
+        const existing = cart.find(item => item.key === key);
+
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({
+            key,
+            flavorId: flavor.id,
+            name: flavor.name,
+            primaryHex: flavor.primaryHex,
+            variantId: variant.id,
+            variantLabel: variant.label,
+            price: variant.price,
+            qty: 1
+          });
+        }
+        saveCart();
+        showToast(`${flavor.shortName} (${variant.label}) added`);
+      }
+
+      function updateCartQty(key, delta) {
+        const idx = cart.findIndex(i => i.key === key);
+        if (idx === -1) return;
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) {
+          cart.splice(idx, 1);
+        }
+        saveCart();
+      }
+
+      function renderCart() {
+        const container = document.getElementById('cart-items-container');
+        const badge = document.getElementById('cart-badge');
+        const countEl = document.getElementById('drawer-item-count');
+        const subtotalEl = document.getElementById('cart-subtotal');
+        const checkoutBtn = document.getElementById('checkout-btn');
+
+        const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+        const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+        badge.textContent = totalQty;
+        countEl.textContent = totalQty;
+        subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+        checkoutBtn.disabled = cart.length === 0;
+
+        if (cart.length === 0) {
+          container.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-16 text-silver/60">
+              <div class="w-14 h-14 rounded-2xl glass-panel flex items-center justify-center mb-4 text-glacier">
+                <i data-lucide="snowflake" class="w-6 h-6"></i>
+              </div>
+              <p class="font-heading text-sm uppercase tracking-widest text-arctic">Your Cold Vault is Empty</p>
+              <p class="text-xs mt-2 max-w-xs">Select any chilled can or glass bottle edition from the Flavor Explorer or Collection.</p>
+            </div>
+          `;
+        } else {
+          container.innerHTML = cart.map(item => `
+            <div class="glass-panel p-4 rounded-2xl flex items-center justify-between gap-4 border border-silver/15">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-14 rounded-xl flex items-center justify-center border border-white/15 shrink-0" style="background: linear-gradient(145deg, ${item.primaryHex}44, #050B1A);">
+                  <span class="w-3 h-3 rounded-full" style="background:${item.primaryHex}; box-shadow: 0 0 12px ${item.primaryHex};"></span>
+                </div>
+                <div>
+                  <div class="font-heading text-xs font-bold tracking-wider text-arctic">${item.name}</div>
+                  <div class="text-xs text-glacier mt-0.5">${item.variantLabel}</div>
+                  <div class="text-xs text-silver mt-1">$${(item.price * item.qty).toFixed(2)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-qty-key="${item.key}" data-delta="-1" class="cart-qty-btn w-7 h-7 rounded-lg bg-midnight border border-silver/20 hover:border-glacier text-arctic text-xs font-bold">-</button>
+                <span class="w-6 text-center text-xs font-heading font-bold">${item.qty}</span>
+                <button data-qty-key="${item.key}" data-delta="1" class="cart-qty-btn w-7 h-7 rounded-lg bg-midnight border border-silver/20 hover:border-glacier text-arctic text-xs font-bold">+</button>
+              </div>
+            </div>
+          `).join('');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // -------------------------------------------------------
+      // 03. PROCEDURAL DYNAMIC METALLIC LABEL TEXTURE GENERATOR
+      // -------------------------------------------------------
+      function createBeverageLabelTexture(flavor, isBottle = false) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext('2d');
+
+        // Base metallic vertical gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, 1024, 1024);
+        bgGrad.addColorStop(0, flavor.canBgTop);
+        bgGrad.addColorStop(0.5, '#071329');
+        bgGrad.addColorStop(1, flavor.canBgBottom);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        // Diagonal futuristic light streaks
+        ctx.save();
+        const streakGrad = ctx.createLinearGradient(0, 200, 1024, 820);
+        streakGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        streakGrad.addColorStop(0.45, flavor.primaryHex + '33');
+        streakGrad.addColorStop(0.5, flavor.highlightHex + '66');
+        streakGrad.addColorStop(0.55, flavor.primaryHex + '33');
+        streakGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = streakGrad;
+        ctx.fillRect(0, 0, 1024, 1024);
+        ctx.restore();
+
+        // Subtle geometric cryo grid lines
+        ctx.strokeStyle = 'rgba(245, 250, 255, 0.06)';
+        ctx.lineWidth = 2;
+        for (let y = 80; y < 960; y += 64) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(1024, y);
+          ctx.stroke();
+        }
+
+        // Top & Bottom Metallic Silver Bands
+        const silverBand = ctx.createLinearGradient(0, 0, 1024, 0);
+        silverBand.addColorStop(0, '#8C9BAE');
+        silverBand.addColorStop(0.3, '#F5FAFF');
+        silverBand.addColorStop(0.6, '#BFC9D6');
+        silverBand.addColorStop(1, '#7C8B9E');
+        ctx.fillStyle = silverBand;
+        ctx.fillRect(0, 0, 1024, 34);
+        ctx.fillRect(0, 990, 1024, 34);
+
+        // Accent Neon Trim
+        ctx.fillStyle = flavor.primaryHex;
+        ctx.fillRect(0, 34, 1024, 10);
+        ctx.fillRect(0, 980, 1024, 10);
+
+        // Center Front Emblem (x = 512 is center front of cylinder wrap)
+        ctx.save();
+        ctx.translate(512, 460);
+
+        // Glowing Starburst Emblem
+        ctx.shadowColor = flavor.primaryHex;
+        ctx.shadowBlur = 32;
+        ctx.strokeStyle = flavor.primaryHex;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, -155, 68, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 4-point star icon
+        ctx.fillStyle = '#F5FAFF';
+        ctx.beginPath();
+        ctx.moveTo(0, -205);
+        ctx.lineTo(14, -169);
+        ctx.lineTo(50, -155);
+        ctx.lineTo(14, -141);
+        ctx.lineTo(0, -105);
+        ctx.lineTo(-14, -141);
+        ctx.lineTo(-50, -155);
+        ctx.lineTo(-14, -169);
+        ctx.closePath();
+        ctx.fill();
+
+        // Brand Wordmark
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = '#F5FAFF';
+        ctx.font = 'bold 92px "Syncopate", "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('COLDSTAR', 0, -10);
+
+        // Tagline
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = flavor.highlightHex;
+        ctx.font = '600 24px "Space Grotesk", sans-serif';
+        ctx.fillText('BEYOND REFRESHMENT.', 0, 42);
+
+        // Flavor Badge Pill
+        ctx.fillStyle = flavor.primaryHex;
+        ctx.beginPath();
+        ctx.roundRect(-190, 82, 380, 56, 28);
+        ctx.fill();
+
+        ctx.fillStyle = '#050B1A';
+        ctx.font = 'bold 28px "Space Grotesk", sans-serif';
+        ctx.fillText(flavor.shortName + ' EDITION', 0, 119);
+
+        // Volume & Carbonation Specs
+        ctx.fillStyle = 'rgba(245,250,255,0.75)';
+        ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(isBottle ? '500 ML • SPARKLING GLASS EDITION' : '330 ML • CRYO-CHILLED ALUMINUM', 0, 210);
+        ctx.restore();
+
+        // Back-of-Can Nutrition / Spec Graphic (at x = 80 and x = 944 wrap seam)
+        ctx.fillStyle = 'rgba(245,250,255,0.45)';
+        ctx.font = '600 18px monospace';
+        ctx.fillText('SERVE AT -2°C // SPARKLING', 45, 890);
+        ctx.fillText('SERIES 01 // COLDSTAR LABS', 710, 890);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // -------------------------------------------------------
+      // 04. THREE.JS WEBGL SCENE & PROCEDURAL 3D BEVERAGE MODELS
+      // -------------------------------------------------------
+      let scene, camera, renderer, envMap;
+      let heroGroup, canGroup, canBodyMesh, canLidGroup, liquidCoreMesh, bottleGroup, bottleLiquidMesh;
+      let iceInstancedMesh, bubbleInstancedMesh, dropletInstancedMesh;
+      let rimLight1, rimLight2, keyLight;
+      let isWebGLAvailable = true;
+      let mouseX = 0, mouseY = 0;
+
+      // Story & Interactive State Controlled by GSAP / UI
+      // Target state is driven continuously by scroll position; current state damps smoothly every frame
+      const targetState = {
+        canPosX: 1.55,
+        canPosY: -0.1,
+        canPosZ: 0,
+        canRotX: 0.08,
+        canRotY: -0.45,
+        canRotZ: -0.06,
+        canScale: 1,
+        lidOffsetY: 0,
+        bottlePosX: 4.5,
+        bottlePosY: -0.15,
+        bottleRotY: 0.3,
+        bottleOpacity: 0,
+        iceSpread: 1.0,
+        iceBurst: 0.0,
+        camPosX: 0,
+        camPosY: 0.15,
+        camPosZ: 5.4,
+        camLookY: 0,
+        spinOffset: 0
+      };
+
+      const animState = { ...targetState };
+
+      const ICE_COUNT = window.innerWidth < 768 ? 28 : 56;
+      const BUBBLE_COUNT = window.innerWidth < 768 ? 45 : 95;
+      const DROPLET_COUNT = window.innerWidth < 768 ? 70 : 160;
+      const iceData = [];
+      const bubbleData = [];
+      const dummy = new THREE.Object3D();
+
+      function createStudioEnvMap(pmremGenerator) {
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x050b1a);
+
+        const lightPanelMat1 = new THREE.MeshBasicMaterial({ color: 0xe6f7ff });
+        const panel1 = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), lightPanelMat1);
+        panel1.position.set(8, 6, 8);
+        panel1.lookAt(0, 0, 0);
+        envScene.add(panel1);
+
+        const lightPanelMat2 = new THREE.MeshBasicMaterial({ color: 0x00bfff });
+        const panel2 = new THREE.Mesh(new THREE.PlaneGeometry(12, 18), lightPanelMat2);
+        panel2.position.set(-10, 3, -5);
+        panel2.lookAt(0, 0, 0);
+        envScene.add(panel2);
+
+        const lightPanelMat3 = new THREE.MeshBasicMaterial({ color: 0x7debff });
+        const panel3 = new THREE.Mesh(new THREE.PlaneGeometry(16, 6), lightPanelMat3);
+        panel3.position.set(0, -9, 6);
+        panel3.lookAt(0, 0, 0);
+        envScene.add(panel3);
+
+        const renderTarget = pmremGenerator.fromScene(envScene, 0.04);
+        envScene.traverse(obj => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) obj.material.dispose();
+        });
+        return renderTarget.texture;
+      }
+
+      function init3DScene() {
+        const container = document.getElementById('webgl-stage');
+        try {
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        } catch (err) {
+          isWebGLAvailable = false;
+          document.getElementById('webgl-fallback').classList.remove('hidden');
+          return;
+        }
+
+        if (!renderer || !renderer.getContext()) {
+          isWebGLAvailable = false;
+          document.getElementById('webgl-fallback').classList.remove('hidden');
+          return;
+        }
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        container.appendChild(renderer.domElement);
+
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050b1a, 0.045);
+
+        camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0.15, 5.4);
+
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        envMap = createStudioEnvMap(pmrem);
+        scene.environment = envMap;
+        pmrem.dispose();
+
+        // Responsive initial X position for Can
+        if (window.innerWidth < 1024) {
+          targetState.canPosX = 0;
+          targetState.canPosY = -0.35;
+          targetState.canScale = 0.85;
+          Object.assign(animState, targetState);
+        }
+
+        // Studio Lighting
+        const ambientLight = new THREE.AmbientLight(0x88bbee, 0.55);
+        scene.add(ambientLight);
+
+        keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        keyLight.position.set(4, 6, 5);
+        scene.add(keyLight);
+
+        rimLight1 = new THREE.PointLight(0x00bfff, 2.8, 18);
+        rimLight1.position.set(-3.5, 2.2, 2.5);
+        scene.add(rimLight1);
+
+        rimLight2 = new THREE.PointLight(0x7debff, 2.2, 18);
+        rimLight2.position.set(3.5, -1.8, -2.5);
+        scene.add(rimLight2);
+
+        heroGroup = new THREE.Group();
+        scene.add(heroGroup);
+
+        // -----------------------------------------------------
+        // BUILD 3D ALUMINUM CAN MODEL
+        // -----------------------------------------------------
+        canGroup = new THREE.Group();
+        heroGroup.add(canGroup);
+
+        const silverMat = new THREE.MeshStandardMaterial({
+          color: 0xdce4ee,
+          metalness: 0.92,
+          roughness: 0.2,
+          envMapIntensity: 1.4
+        });
+
+        const initialFlavor = FLAVORS[0];
+        const canLabelTex = createBeverageLabelTexture(initialFlavor, false);
+        const canBodyMat = new THREE.MeshStandardMaterial({
+          map: canLabelTex,
+          metalness: 0.68,
+          roughness: 0.26,
+          envMapIntensity: 1.25
+        });
+
+        // Main cylindrical body
+        const bodyGeom = new THREE.CylinderGeometry(0.66, 0.66, 2.02, 64, 1, true);
+        canBodyMesh = new THREE.Mesh(bodyGeom, canBodyMat);
+        canGroup.add(canBodyMesh);
+
+        // Bottom tapered base & rim
+        const bottomTaper = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.56, 0.16, 64), silverMat);
+        bottomTaper.position.y = -1.09;
+        canGroup.add(bottomTaper);
+
+        const bottomCap = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.54, 0.05, 64), silverMat);
+        bottomCap.position.y = -1.19;
+        canGroup.add(bottomCap);
+
+        // Glowing internal liquid core (revealed in Scene 4 exploded view)
+        const liquidMat = new THREE.MeshPhysicalMaterial({
+          color: initialFlavor.liquidColor,
+          emissive: initialFlavor.liquidColor,
+          emissiveIntensity: 0.45,
+          roughness: 0.12,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.92
+        });
+        liquidCoreMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 1.85, 48), liquidMat);
+        liquidCoreMesh.position.y = 0.05;
+        canGroup.add(liquidCoreMesh);
+
+        // Top Lid Assembly (detaches smoothly in Scene 4)
+        canLidGroup = new THREE.Group();
+        canGroup.add(canLidGroup);
+
+        const topShoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.66, 0.18, 64), silverMat);
+        topShoulder.position.y = 1.1;
+        canLidGroup.add(topShoulder);
+
+        const topRim = new THREE.Mesh(new THREE.TorusGeometry(0.57, 0.025, 16, 64), silverMat);
+        topRim.rotation.x = Math.PI / 2;
+        topRim.position.y = 1.19;
+        canLidGroup.add(topRim);
+
+        const topDeck = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.02, 64), silverMat);
+        topDeck.position.y = 1.18;
+        canLidGroup.add(topDeck);
+
+        // Pull Tab
+        const pullTab = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.018, 0.34), silverMat);
+        pullTab.position.set(0, 1.205, 0.06);
+        canLidGroup.add(pullTab);
+
+        const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 16), silverMat);
+        rivet.position.set(0, 1.2, 0);
+        canLidGroup.add(rivet);
+
+        // Micro Condensation Droplets on Can Surface
+        const dropGeom = new THREE.SphereGeometry(0.015, 8, 8);
+        const dropMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: 0.05,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.78
+        });
+        dropletInstancedMesh = new THREE.InstancedMesh(dropGeom, dropMat, DROPLET_COUNT);
+        for (let i = 0; i < DROPLET_COUNT; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const y = (Math.random() - 0.5) * 1.9;
+          const r = 0.662;
+          const scale = 0.5 + Math.random() * 1.15;
+          dummy.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+          dummy.scale.set(scale, scale * 1.25, scale * 0.65);
+          dummy.lookAt(Math.cos(angle) * 2, y, Math.sin(angle) * 2);
+          dummy.updateMatrix();
+          dropletInstancedMesh.setMatrixAt(i, dummy.matrix);
+        }
+        dropletInstancedMesh.instanceMatrix.needsUpdate = true;
+        canGroup.add(dropletInstancedMesh);
+
+        // -----------------------------------------------------
+        // BUILD 3D SCULPTED GLASS BOTTLE MODEL
+        // -----------------------------------------------------
+        bottleGroup = new THREE.Group();
+        bottleGroup.visible = false;
+        heroGroup.add(bottleGroup);
+
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xeaf8ff,
+          metalness: 0.05,
+          roughness: 0.08,
+          transparent: true,
+          opacity: 0.42,
+          envMapIntensity: 1.6
+        });
+
+        const bottleBody = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.58, 1.65, 48), glassMat);
+        bottleBody.position.y = -0.32;
+        bottleGroup.add(bottleBody);
+
+        const bottleShoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.56, 0.55, 48), glassMat);
+        bottleShoulder.position.y = 0.78;
+        bottleGroup.add(bottleShoulder);
+
+        const bottleNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.24, 0.55, 48), glassMat);
+        bottleNeck.position.y = 1.32;
+        bottleGroup.add(bottleNeck);
+
+        const bottleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.16, 32), silverMat);
+        bottleCap.position.y = 1.64;
+        bottleGroup.add(bottleCap);
+
+        const bottleLiquidMat = new THREE.MeshStandardMaterial({
+          color: initialFlavor.liquidColor,
+          emissive: initialFlavor.liquidColor,
+          emissiveIntensity: 0.35,
+          roughness: 0.15,
+          transparent: true,
+          opacity: 0.85
+        });
+        bottleLiquidMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.52, 1.55, 40), bottleLiquidMat);
+        bottleLiquidMesh.position.y = -0.34;
+        bottleGroup.add(bottleLiquidMesh);
+
+        const bottleLabelTex = createBeverageLabelTexture(initialFlavor, true);
+        const bottleLabelMat = new THREE.MeshStandardMaterial({
+          map: bottleLabelTex,
+          metalness: 0.4,
+          roughness: 0.25
+        });
+        const bottleLabelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.565, 0.572, 1.05, 48, 1, true), bottleLabelMat);
+        bottleLabelMesh.position.y = -0.32;
+        bottleGroup.add(bottleLabelMesh);
+        bottleGroup.userData.labelMesh = bottleLabelMesh;
+
+        // -----------------------------------------------------
+        // INSTANCED FLOATING ICE CRYSTALS & CARBONATION BUBBLES
+        // -----------------------------------------------------
+        const iceGeom = new THREE.OctahedronGeometry(0.18, 0);
+        const iceMat = new THREE.MeshPhysicalMaterial({
+          color: 0xbef4ff,
+          emissive: 0x004466,
+          emissiveIntensity: 0.25,
+          roughness: 0.12,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.76
+        });
+        iceInstancedMesh = new THREE.InstancedMesh(iceGeom, iceMat, ICE_COUNT);
+        for (let i = 0; i < ICE_COUNT; i++) {
+          const angle = (i / ICE_COUNT) * Math.PI * 2 + Math.random() * 0.5;
+          const radius = 1.35 + Math.random() * 2.4;
+          const y = (Math.random() - 0.5) * 4.2;
+          iceData.push({
+            angle,
+            radius,
+            baseY: y,
+            speed: 0.2 + Math.random() * 0.45,
+            rotSpeed: (Math.random() - 0.5) * 1.5,
+            scale: 0.45 + Math.random() * 0.95
+          });
+        }
+        heroGroup.add(iceInstancedMesh);
+
+        const bubbleGeom = new THREE.SphereGeometry(0.032, 10, 10);
+        const bubbleMat = new THREE.MeshBasicMaterial({
+          color: 0x7debff,
+          transparent: true,
+          opacity: 0.65
+        });
+        bubbleInstancedMesh = new THREE.InstancedMesh(bubbleGeom, bubbleMat, BUBBLE_COUNT);
+        for (let i = 0; i < BUBBLE_COUNT; i++) {
+          bubbleData.push({
+            x: (Math.random() - 0.5) * 6.5,
+            y: (Math.random() - 0.5) * 6.0,
+            z: (Math.random() - 0.5) * 4.5,
+            speed: 0.45 + Math.random() * 0.85,
+            scale: 0.35 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        heroGroup.add(bubbleInstancedMesh);
+
+        window.addEventListener('resize', onWindowResize);
+      }
+
+      function onWindowResize() {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      }
+
+      // -------------------------------------------------------
+      // 05. APPLY FLAVOR THEME (3D SHADERS + UI + LIGHTING)
+      // -------------------------------------------------------
+      function applyFlavor(flavorId, triggerSpin = true) {
+        const flavor = FLAVORS.find(f => f.id === flavorId) || FLAVORS[0];
+        activeFlavorId = flavor.id;
+
+        // Update ambient backdrop gradient
+        const backdrop = document.getElementById('ambient-backdrop');
+        if (backdrop) backdrop.style.background = flavor.ambientGradient;
+
+        // Update 3D Can & Bottle Textures, Liquids & Lights
+        if (isWebGLAvailable && canBodyMesh) {
+          const newCanTex = createBeverageLabelTexture(flavor, false);
+          if (canBodyMesh.material.map) canBodyMesh.material.map.dispose();
+          canBodyMesh.material.map = newCanTex;
+          canBodyMesh.material.needsUpdate = true;
+
+          if (bottleGroup && bottleGroup.userData.labelMesh) {
+            const newBottleTex = createBeverageLabelTexture(flavor, true);
+            if (bottleGroup.userData.labelMesh.material.map) bottleGroup.userData.labelMesh.material.map.dispose();
+            bottleGroup.userData.labelMesh.material.map = newBottleTex;
+            bottleGroup.userData.labelMesh.material.needsUpdate = true;
+          }
+
+          if (liquidCoreMesh) {
+            liquidCoreMesh.material.color.setHex(flavor.liquidColor);
+            liquidCoreMesh.material.emissive.setHex(flavor.liquidColor);
+          }
+          if (bottleLiquidMesh) {
+            bottleLiquidMesh.material.color.setHex(flavor.liquidColor);
+            bottleLiquidMesh.material.emissive.setHex(flavor.liquidColor);
+          }
+          if (rimLight1) rimLight1.color.setHex(flavor.liquidColor);
+          if (bubbleInstancedMesh) bubbleInstancedMesh.material.color.setHex(flavor.particleColor);
+
+          if (triggerSpin && window.gsap) {
+            gsap.to(targetState, {
+              spinOffset: targetState.spinOffset + Math.PI * 2,
+              duration: 1.05,
+              ease: 'power3.out'
+            });
+          }
+        }
+
+        // Update Flavor Explorer UI
+        const badgeEl = document.getElementById('explorer-edition-badge');
+        const titleEl = document.getElementById('explorer-title');
+        const tagEl = document.getElementById('explorer-tagline');
+        const descEl = document.getElementById('explorer-desc');
+        const notesEl = document.getElementById('explorer-notes');
+        const hexEl = document.getElementById('explorer-hex-code');
+
+        if (badgeEl) {
+          badgeEl.textContent = flavor.edition;
+          badgeEl.style.borderColor = flavor.primaryHex;
+          badgeEl.style.color = flavor.highlightHex;
+        }
+        if (titleEl) titleEl.textContent = flavor.name;
+        if (tagEl) {
+          tagEl.textContent = flavor.tagline;
+          tagEl.style.color = flavor.highlightHex;
+        }
+        if (descEl) descEl.textContent = flavor.description;
+        if (notesEl) notesEl.textContent = flavor.notes;
+        if (hexEl) {
+          hexEl.textContent = flavor.primaryHex;
+          hexEl.style.color = flavor.highlightHex;
+        }
+
+        // Update Sensory Bars
+        const chillVal = document.getElementById('stat-chill-val');
+        const chillBar = document.getElementById('stat-chill-bar');
+        const citrusVal = document.getElementById('stat-citrus-val');
+        const citrusBar = document.getElementById('stat-citrus-bar');
+        const fizzVal = document.getElementById('stat-fizz-val');
+        const fizzBar = document.getElementById('stat-fizz-bar');
+
+        if (chillVal) chillVal.textContent = `${flavor.stats.chill}%`;
+        if (chillBar) {
+          chillBar.style.width = `${flavor.stats.chill}%`;
+          chillBar.style.backgroundColor = flavor.primaryHex;
+        }
+        if (citrusVal) citrusVal.textContent = `${flavor.stats.citrus}%`;
+        if (citrusBar) {
+          citrusBar.style.width = `${flavor.stats.citrus}%`;
+          citrusBar.style.backgroundColor = flavor.highlightHex;
+        }
+        if (fizzVal) fizzVal.textContent = `${flavor.stats.fizz}%`;
+        if (fizzBar) fizzBar.style.width = `${flavor.stats.fizz}%`;
+
+        // Update Storytelling Scene 5 Pill
+        const storyDot = document.getElementById('story-flavor-dot');
+        const storyLabel = document.getElementById('story-flavor-label');
+        if (storyDot) storyDot.style.backgroundColor = flavor.primaryHex;
+        if (storyLabel) storyLabel.textContent = flavor.name;
+
+        // Update Active Tab Styling
+        document.querySelectorAll('.flavor-tab-btn').forEach(btn => {
+          const isActive = btn.dataset.flavor === flavor.id;
+          btn.classList.toggle('border-glacier', isActive);
+          btn.classList.toggle('bg-deepspace/90', isActive);
+          btn.classList.toggle('scale-[1.02]', isActive);
+        });
+      }
+
+      // -------------------------------------------------------
+      // 06. CONSTANT FRAME-RATE-INDEPENDENT DAMPED RENDER LOOP
+      // -------------------------------------------------------
+      let lastTime = performance.now();
+      const startTime = lastTime;
+
+      function animate(now = performance.now()) {
+        requestAnimationFrame(animate);
+        if (!isWebGLAvailable || !renderer || !scene || !camera) return;
+
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const elapsed = (now - startTime) / 1000;
+
+        // Frame-rate-independent exponential damping: 1 - exp(-lambda * dt)
+        const posLambda = 9.0;
+        const rotLambda = 10.5;
+        const camLambda = 7.5;
+        const posAlpha = 1 - Math.exp(-posLambda * dt);
+        const rotAlpha = 1 - Math.exp(-rotLambda * dt);
+        const camAlpha = 1 - Math.exp(-camLambda * dt);
+
+        animState.canPosX += (targetState.canPosX - animState.canPosX) * posAlpha;
+        animState.canPosY += (targetState.canPosY - animState.canPosY) * posAlpha;
+        animState.canPosZ += (targetState.canPosZ - animState.canPosZ) * posAlpha;
+        animState.canRotX += (targetState.canRotX - animState.canRotX) * rotAlpha;
+        animState.canRotY += (targetState.canRotY - animState.canRotY) * rotAlpha;
+        animState.canRotZ += (targetState.canRotZ - animState.canRotZ) * rotAlpha;
+        animState.canScale += (targetState.canScale - animState.canScale) * posAlpha;
+        animState.lidOffsetY += (targetState.lidOffsetY - animState.lidOffsetY) * posAlpha;
+
+        animState.bottlePosX += (targetState.bottlePosX - animState.bottlePosX) * posAlpha;
+        animState.bottlePosY += (targetState.bottlePosY - animState.bottlePosY) * posAlpha;
+        animState.bottleRotY += (targetState.bottleRotY - animState.bottleRotY) * rotAlpha;
+        animState.bottleOpacity += (targetState.bottleOpacity - animState.bottleOpacity) * posAlpha;
+
+        animState.iceSpread += (targetState.iceSpread - animState.iceSpread) * posAlpha;
+        animState.iceBurst += (targetState.iceBurst - animState.iceBurst) * posAlpha;
+        animState.spinOffset += (targetState.spinOffset - animState.spinOffset) * rotAlpha;
+
+        animState.camPosX += (targetState.camPosX - animState.camPosX) * camAlpha;
+        animState.camPosY += (targetState.camPosY - animState.camPosY) * camAlpha;
+        animState.camPosZ += (targetState.camPosZ - animState.camPosZ) * camAlpha;
+        animState.camLookY += (targetState.camLookY - animState.camLookY) * camAlpha;
+
+        // Subtle continuous idle drift + mouse parallax on Can
+        const idleFloatY = Math.sin(elapsed * 1.8) * 0.08;
+        const idleRotY = Math.sin(elapsed * 0.75) * 0.14;
+        const parallaxX = mouseX * 0.24;
+        const parallaxY = -mouseY * 0.16;
+
+        if (canGroup) {
+          canGroup.position.set(
+            animState.canPosX + parallaxX * 0.45,
+            animState.canPosY + idleFloatY + parallaxY * 0.35,
+            animState.canPosZ
+          );
+          canGroup.rotation.set(
+            animState.canRotX + parallaxY * 0.35,
+            animState.canRotY + idleRotY + animState.spinOffset + parallaxX * 0.45,
+            animState.canRotZ
+          );
+          canGroup.scale.setScalar(animState.canScale);
+        }
+
+        if (canLidGroup) {
+          canLidGroup.position.y = animState.lidOffsetY;
+          canLidGroup.rotation.z = animState.lidOffsetY * 0.22;
+        }
+
+        if (liquidCoreMesh) {
+          liquidCoreMesh.position.y = 0.05 + animState.lidOffsetY * 0.35;
+          liquidCoreMesh.material.emissiveIntensity = 0.42 + animState.lidOffsetY * 0.65;
+        }
+
+        // Bottle visibility & smooth motion
+        if (bottleGroup) {
+          const showBottle = explorerVesselType === 'bottle' || animState.bottleOpacity > 0.04;
+          bottleGroup.visible = showBottle;
+          if (showBottle) {
+            bottleGroup.position.set(
+              animState.bottlePosX,
+              animState.bottlePosY + Math.cos(elapsed * 1.6) * 0.07,
+              0
+            );
+            bottleGroup.rotation.set(0.04, animState.bottleRotY + idleRotY * 0.6, 0.04);
+            bottleGroup.scale.setScalar(animState.canScale * 0.96);
+          }
+        }
+
+        // Animate Instanced Ice Crystals
+        if (iceInstancedMesh) {
+          for (let i = 0; i < ICE_COUNT; i++) {
+            const d = iceData[i];
+            const theta = d.angle + elapsed * d.speed * 0.45;
+            const r = d.radius * animState.iceSpread + animState.iceBurst * 2.4;
+            const y = d.baseY + Math.sin(elapsed * d.speed + i) * 0.25;
+            dummy.position.set(Math.cos(theta) * r, y, Math.sin(theta) * r);
+            dummy.rotation.set(elapsed * d.rotSpeed, elapsed * d.rotSpeed * 0.8, i);
+            dummy.scale.setScalar(d.scale * (1 + animState.iceBurst * 0.25));
+            dummy.updateMatrix();
+            iceInstancedMesh.setMatrixAt(i, dummy.matrix);
+          }
+          iceInstancedMesh.instanceMatrix.needsUpdate = true;
+        }
+
+        // Animate Rising Carbonation Bubbles
+        if (bubbleInstancedMesh) {
+          for (let i = 0; i < BUBBLE_COUNT; i++) {
+            const b = bubbleData[i];
+            b.y += b.speed * dt;
+            if (b.y > 3.2) b.y = -3.2;
+            const swayX = b.x + Math.sin(elapsed * 1.4 + b.phase) * 0.14;
+            dummy.position.set(swayX, b.y, b.z);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.setScalar(b.scale);
+            dummy.updateMatrix();
+            bubbleInstancedMesh.setMatrixAt(i, dummy.matrix);
+          }
+          bubbleInstancedMesh.instanceMatrix.needsUpdate = true;
+        }
+
+        // Update Camera Position & LookTarget
+        camera.position.set(animState.camPosX, animState.camPosY, animState.camPosZ);
+        camera.lookAt(0, animState.camLookY, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      // -------------------------------------------------------
+      // 07. CONTINUOUS MULTI-KEYFRAME SCROLL CHOREOGRAPHY + 3D CAN FLIP
+      // -------------------------------------------------------
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function initScrollChoreography() {
+        const storySection = document.getElementById('story-experience');
+        const storyHud = document.getElementById('story-hud');
+        const sceneTag = document.getElementById('story-scene-tag');
+        const dots = document.querySelectorAll('#story-dots [data-dot]');
+
+        function updateStoryHud(progress) {
+          if (!storyHud) return;
+          const inStory = progress > 0.01 && progress < 0.99;
+          storyHud.style.opacity = inStory ? '1' : '0';
+
+          const idx = Math.min(6, Math.max(0, Math.floor(progress * 7)));
+          if (sceneTag) sceneTag.textContent = `SCENE 0${idx + 1} / 07`;
+          dots.forEach((dot, i) => {
+            if (i === idx) {
+              dot.classList.remove('h-2', 'bg-silver/30');
+              dot.classList.add('h-6', 'bg-iceblue');
+            } else {
+              dot.classList.remove('h-6', 'bg-iceblue');
+              dot.classList.add('h-2', 'bg-silver/30');
+            }
+          });
+        }
+
+        function updateContinuousScrollTargets() {
+          const isMobile = window.innerWidth < 1024;
+          const sideX = isMobile ? 0 : 1.55;
+          const heroY = isMobile ? -0.35 : -0.1;
+          const baseScale = isMobile ? 0.85 : 1.0;
+
+          let storyP = 0;
+          if (storySection) {
+            const rect = storySection.getBoundingClientRect();
+            const totalScrollable = Math.max(1, rect.height - window.innerHeight);
+            storyP = Math.max(0, Math.min(1, -rect.top / totalScrollable));
+          }
+          updateStoryHud(storyP);
+
+          // Continuous multi-axis flip curves across the 7-scene storytelling scroll
+          // Flip 1 (Scenes 2 -> 3): crisp full 360° pitch/barrel flip during the ice experience & kinetic burst
+          const flip1 = smoothstep(0.16, 0.44, storyP) * Math.PI * 2;
+          // Flip 2 (Scenes 5 -> 7): smooth 360° somersault flip during flavor shift & convergence
+          const flip2 = smoothstep(0.60, 0.94, storyP) * Math.PI * 2;
+          const totalScrollFlipX = flip1 + flip2;
+
+          // Continuous yaw & tilt sweeps
+          const yawSweep =
+            -0.45 +
+            smoothstep(0.0, 0.2, storyP) * 0.85 +
+            smoothstep(0.2, 0.45, storyP) * 1.4 -
+            smoothstep(0.6, 0.85, storyP) * 1.1;
+
+          const tiltZ =
+            -0.06 +
+            Math.sin(storyP * Math.PI * 4) * 0.14;
+
+          // X positioning across beats (left/right/center) while keeping 3D constant everywhere
+          let canX = sideX;
+          if (storyP < 0.18) {
+            canX = sideX + smoothstep(0.0, 0.18, storyP) * (isMobile ? 0 : 0.35);
+          } else if (storyP < 0.36) {
+            const t = smoothstep(0.18, 0.36, storyP);
+            canX = (isMobile ? 0 : 1.9) * (1 - t) + (isMobile ? 0 : -1.55) * t;
+          } else if (storyP < 0.54) {
+            const t = smoothstep(0.36, 0.54, storyP);
+            canX = (isMobile ? 0 : -1.55) * (1 - t) + (isMobile ? 0 : 1.55) * t;
+          } else if (storyP < 0.72) {
+            const t = smoothstep(0.54, 0.72, storyP);
+            canX = (isMobile ? 0 : 1.55) * (1 - t) + (isMobile ? 0 : -1.55) * t;
+          } else if (storyP < 0.88) {
+            const t = smoothstep(0.72, 0.88, storyP);
+            canX = (isMobile ? 0 : -1.55) * (1 - t) + (isMobile ? 0 : -0.95) * t;
+          } else {
+            const t = smoothstep(0.88, 1.0, storyP);
+            canX = (isMobile ? 0 : -0.95) * (1 - t) + sideX * t;
+          }
+
+          // Exploded lid reveal peaks around Scene 4 (~0.50)
+          const explodedAmount = Math.exp(-Math.pow((storyP - 0.50) / 0.10, 2));
+
+          // Ice burst peaks around Scene 3 (~0.34)
+          const burstAmount = Math.exp(-Math.pow((storyP - 0.34) / 0.09, 2));
+
+          // Bottle entrance around Scene 6 (~0.76)
+          const bottleMix = Math.exp(-Math.pow((storyP - 0.76) / 0.11, 2));
+
+          // Check if scrolled past storytelling into Explorer / Collection / Story / Footer
+          const explorerEl = document.getElementById('flavor-explorer');
+          let postStoryMix = 0;
+          if (explorerEl && storySection) {
+            const storyBottom = storySection.getBoundingClientRect().bottom;
+            postStoryMix = smoothstep(window.innerHeight * 0.85, window.innerHeight * 0.15, storyBottom);
+          }
+
+          const finalCanX = canX * (1 - postStoryMix) + (isMobile ? 0 : 1.55) * postStoryMix;
+          const finalCanY = heroY + Math.sin(storyP * Math.PI * 2) * 0.12 - postStoryMix * 0.05;
+          const finalCamZ =
+            5.4 -
+            smoothstep(0.0, 0.2, storyP) * 0.9 +
+            burstAmount * 0.55 +
+            bottleMix * 0.85 +
+            postStoryMix * 0.25;
+
+          targetState.canPosX = finalCanX;
+          targetState.canPosY = finalCanY;
+          targetState.canRotX = 0.08 + totalScrollFlipX;
+          targetState.canRotY = yawSweep;
+          targetState.canRotZ = tiltZ;
+          targetState.canScale = baseScale * (1 + burstAmount * 0.08);
+          targetState.lidOffsetY = explodedAmount * 0.72;
+
+          targetState.iceSpread = 1.0 + Math.sin(storyP * Math.PI) * 0.25;
+          targetState.iceBurst = burstAmount;
+
+          if (explorerVesselType === 'bottle') {
+            targetState.bottlePosX = finalCanX;
+            targetState.bottlePosY = finalCanY;
+            targetState.bottleRotY = yawSweep;
+            targetState.bottleOpacity = 1;
+          } else {
+            targetState.bottlePosX = finalCanX + (isMobile ? 0.95 : 1.45);
+            targetState.bottlePosY = finalCanY - 0.05;
+            targetState.bottleRotY = -yawSweep * 0.6;
+            targetState.bottleOpacity = bottleMix;
+          }
+
+          targetState.camPosX = Math.sin(storyP * Math.PI * 3) * 0.45 * (1 - postStoryMix);
+          targetState.camPosY = 0.15 + Math.cos(storyP * Math.PI * 2) * 0.15;
+          targetState.camPosZ = finalCamZ;
+        }
+
+        // Drive continuous updates on scroll & resize without ever stopping or jumping
+        window.addEventListener('scroll', updateContinuousScrollTargets, { passive: true });
+        window.addEventListener('resize', updateContinuousScrollTargets, { passive: true });
+        updateContinuousScrollTargets();
+
+        // Also register GSAP ScrollTrigger milestones for automatic flavor shifts in Scene 5
+        if (window.gsap && window.ScrollTrigger) {
+          gsap.registerPlugin(ScrollTrigger);
+          const scene5 = document.getElementById('scene-5');
+          if (scene5) {
+            ScrollTrigger.create({
+              trigger: scene5,
+              start: 'top center',
+              end: 'bottom center',
+              onUpdate: self => {
+                const idx = Math.min(FLAVORS.length - 1, Math.floor(self.progress * FLAVORS.length));
+                if (FLAVORS[idx] && FLAVORS[idx].id !== activeFlavorId) {
+                  applyFlavor(FLAVORS[idx].id, false);
+                }
+              }
+            });
+          }
+        }
+      }
+
+      // -------------------------------------------------------
+      // 08. RENDER FLAVOR EXPLORER TABS & E-COMMERCE CATALOG
+      // -------------------------------------------------------
+      function renderFlavorTabs() {
+        const tabsEl = document.getElementById('flavor-tabs');
+        if (!tabsEl) return;
+        tabsEl.innerHTML = FLAVORS.map(f => `
+          <button data-flavor="${f.id}" class="flavor-tab-btn glass-panel p-4 rounded-2xl border border-silver/15 hover:border-glacier/60 transition-all text-left flex items-center gap-3">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:${f.primaryHex}; box-shadow: 0 0 12px ${f.primaryHex};"></span>
+            <div>
+              <div class="font-heading text-xs font-bold tracking-wider text-arctic">${f.shortName}</div>
+              <div class="text-[10px] text-silver/70">${f.edition}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      function renderCatalog(filter = 'all') {
+        const gridEl = document.getElementById('product-grid');
+        if (!gridEl) return;
+
+        const items = [];
+        FLAVORS.forEach(flavor => {
+          const defaultVariant = filter === 'bottle' ? VARIANTS[2] : VARIANTS[1];
+          items.push({ flavor, defaultVariant });
+        });
+
+        gridEl.innerHTML = items.map(({ flavor, defaultVariant }) => {
+          const availableVariants = filter === 'all'
+            ? VARIANTS
+            : VARIANTS.filter(v => v.type === filter);
+
+          return `
+            <article class="glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between border border-silver/15" data-card-flavor="${flavor.id}">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-[10px] font-heading uppercase tracking-[0.25em] px-2.5 py-1 rounded-full bg-midnight/80 border border-white/10" style="color:${flavor.highlightHex}">
+                    ${flavor.edition}
+                  </span>
+                  <span class="font-heading text-base font-bold text-arctic card-price" data-price-for="${flavor.id}">
+                    $${defaultVariant.price.toFixed(2)}
+                  </span>
+                </div>
+
+                <!-- Stylized Interactive 3D Vessel Preview Card -->
+                <div class="relative h-52 rounded-2xl mb-5 flex items-center justify-center overflow-hidden border border-white/10 group cursor-pointer quick-view-trigger" data-flavor="${flavor.id}" style="background: radial-gradient(circle at 50% 45%, ${flavor.primaryHex}33, #050B1A 80%);">
+                  <div class="w-20 h-36 rounded-2xl border border-white/25 shadow-2xl flex flex-col items-center justify-between py-3 px-2 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3" style="background: linear-gradient(160deg, ${flavor.canBgTop}, #050B1A);">
+                    <div class="w-full h-1 rounded-full" style="background:${flavor.primaryHex}"></div>
+                    <div class="text-center">
+                      <div class="font-display text-[9px] font-bold tracking-widest text-arctic">COLDSTAR</div>
+                      <div class="mt-1 px-1.5 py-0.5 rounded text-[7px] font-bold text-midnight" style="background:${flavor.primaryHex}">${flavor.shortName}</div>
+                    </div>
+                    <div class="text-[8px] font-heading text-silver/80 card-vessel-tag" data-tag-for="${flavor.id}">${defaultVariant.label}</div>
+                  </div>
+                  <span class="absolute bottom-3 right-3 text-[10px] font-heading uppercase tracking-widest text-silver/80 bg-midnight/75 px-2.5 py-1 rounded-lg border border-white/10">
+                    Quick View
+                  </span>
+                </div>
+
+                <h3 class="font-display text-lg font-bold text-arctic">${flavor.name}</h3>
+                <p class="text-xs text-silver/75 mt-1.5 line-clamp-2">${flavor.description}</p>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-silver/10 space-y-3">
+                <!-- Size Selector -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${availableVariants.map((v, idx) => `
+                    <button
+                      type="button"
+                      data-flavor="${flavor.id}"
+                      data-variant="${v.id}"
+                      data-price="${v.price}"
+                      class="variant-pill px-2.5 py-1.5 rounded-lg text-[11px] font-heading border transition-all ${v.id === defaultVariant.id ? 'border-glacier bg-iceblue/20 text-arctic font-bold' : 'border-silver/15 bg-midnight/50 text-silver hover:text-arctic'}"
+                    >
+                      ${v.label}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    data-add-flavor="${flavor.id}"
+                    data-selected-variant="${defaultVariant.id}"
+                    class="catalog-add-btn flex-1 btn-ice py-3 rounded-xl text-xs uppercase inline-flex items-center justify-center gap-2"
+                  >
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                    <span>Add To Cart</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-flavor="${flavor.id}"
+                    class="quick-view-trigger p-3 rounded-xl glass-panel hover:border-glacier text-silver hover:text-arctic"
+                    aria-label="Inspect ${flavor.name}"
+                  >
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // -------------------------------------------------------
+      // 09. MODALS, DRAWERS, PRELOADER & EVENT LISTENERS
+      // -------------------------------------------------------
+      function openModal(html) {
+        const backdrop = document.getElementById('modal-backdrop');
+        const body = document.getElementById('modal-body');
+        body.innerHTML = html;
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      function openCartDrawer() {
+        const backdrop = document.getElementById('cart-drawer-backdrop');
+        const drawer = document.getElementById('cart-drawer');
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          backdrop.classList.remove('opacity-0');
+          drawer.classList.remove('translate-x-full');
+        });
+      }
+
+      function closeCartDrawer() {
+        const backdrop = document.getElementById('cart-drawer-backdrop');
+        const drawer = document.getElementById('cart-drawer');
+        backdrop.classList.add('opacity-0');
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => backdrop.classList.add('hidden'), 300);
+      }
+
+      function initPreloader() {
+        const preloader = document.getElementById('preloader');
+        const percentEl = document.getElementById('loader-percent');
+        const pCanvas = document.getElementById('preloader-particles');
+        const pCtx = pCanvas ? pCanvas.getContext('2d') : null;
+
+        let particles = [];
+        if (pCanvas && pCtx) {
+          pCanvas.width = window.innerWidth;
+          pCanvas.height = window.innerHeight;
+          particles = Array.from({ length: 42 }, () => ({
+            x: Math.random() * pCanvas.width,
+            y: Math.random() * pCanvas.height,
+            r: 1 + Math.random() * 2.2,
+            vy: -0.4 - Math.random() * 0.9
+          }));
+        }
+
+        let progress = 0;
+        let finished = false;
+
+        function finishLoader() {
+          if (finished) return;
+          finished = true;
+          if (percentEl) percentEl.textContent = '100%';
+          setTimeout(() => {
+            if (preloader) {
+              preloader.classList.add('opacity-0', 'pointer-events-none');
+              setTimeout(() => preloader.remove(), 750);
+            }
+          }, 260);
+        }
+
+        const interval = setInterval(() => {
+          progress += Math.min(18, Math.ceil((100 - progress) * 0.28));
+          if (percentEl) percentEl.textContent = `${Math.min(100, progress)}%`;
+
+          if (pCtx && pCanvas) {
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            pCtx.fillStyle = 'rgba(125, 235, 255, 0.45)';
+            particles.forEach(pt => {
+              pt.y += pt.vy;
+              if (pt.y < 0) pt.y = pCanvas.height;
+              pCtx.beginPath();
+              pCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+              pCtx.fill();
+            });
+          }
+
+          if (progress >= 100) {
+            clearInterval(interval);
+            finishLoader();
+          }
+        }, 70);
+
+        // Timeout-safe fallback
+        setTimeout(() => {
+          clearInterval(interval);
+          finishLoader();
+        }, 2400);
+      }
+
+      function bindEvents() {
+        // Mouse parallax
+        window.addEventListener('mousemove', e => {
+          mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+          mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+        });
+
+        // Navbar scroll styling
+        const navbarInner = document.getElementById('navbar-inner');
+        window.addEventListener('scroll', () => {
+          if (!navbarInner) return;
+          if (window.scrollY > 40) {
+            navbarInner.classList.add('glass-panel', 'shadow-xl');
+          } else {
+            navbarInner.classList.remove('glass-panel', 'shadow-xl');
+          }
+        });
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenuBtn && mobileMenu) {
+          mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+          document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+          });
+        }
+
+        // Flavor Explorer Tabs
+        document.getElementById('flavor-tabs').addEventListener('click', e => {
+          const btn = e.target.closest('.flavor-tab-btn');
+          if (!btn) return;
+          applyFlavor(btn.dataset.flavor, true);
+        });
+
+        // Footer Flavor Quick-Select
+        document.querySelectorAll('.footer-flavor-link').forEach(link => {
+          link.addEventListener('click', () => {
+            applyFlavor(link.dataset.selectFlavor, true);
+          });
+        });
+
+        // Explorer Add to Cart, 360 Spin & Vessel Toggle
+        document.getElementById('explorer-add-btn').addEventListener('click', () => {
+          const variantId = explorerVesselType === 'can' ? '330ml' : '500ml';
+          addToCart(activeFlavorId, variantId);
+        });
+
+        document.getElementById('explorer-spin-btn').addEventListener('click', () => {
+          if (window.gsap) {
+            gsap.to(targetState, { spinOffset: targetState.spinOffset + Math.PI * 2, duration: 1.1, ease: 'power3.out' });
+          }
+        });
+
+        document.getElementById('toggle-vessel-btn').addEventListener('click', () => {
+          explorerVesselType = explorerVesselType === 'can' ? 'bottle' : 'can';
+          document.getElementById('vessel-mode-label').textContent =
+            explorerVesselType === 'can' ? 'Switch to Glass Bottle' : 'Switch to Aluminum Can';
+          document.getElementById('explorer-add-btn').querySelector('span').textContent =
+            explorerVesselType === 'can' ? 'Add 330ml Can — $3.99' : 'Add 500ml Bottle — $4.99';
+          if (window.gsap) {
+            gsap.to(targetState, { spinOffset: targetState.spinOffset + Math.PI * 2, duration: 0.9, ease: 'power2.out' });
+          }
+        });
+
+        // Catalog Filters
+        document.getElementById('catalog-filters').addEventListener('click', e => {
+          const btn = e.target.closest('.filter-btn');
+          if (!btn) return;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-iceblue', 'text-midnight', 'font-bold');
+            b.classList.add('glass-panel', 'text-silver');
+          });
+          btn.classList.add('bg-iceblue', 'text-midnight', 'font-bold');
+          btn.classList.remove('glass-panel', 'text-silver');
+          renderCatalog(btn.dataset.filter);
+        });
+
+        // Product Grid Delegation (Variant selection, Add to cart, Quick View)
+        document.getElementById('product-grid').addEventListener('click', e => {
+          const variantBtn = e.target.closest('.variant-pill');
+          if (variantBtn) {
+            const fId = variantBtn.dataset.flavor;
+            const vId = variantBtn.dataset.variant;
+            const price = parseFloat(variantBtn.dataset.price);
+            const card = variantBtn.closest('[data-card-flavor]');
+
+            card.querySelectorAll('.variant-pill').forEach(p => {
+              p.classList.remove('border-glacier', 'bg-iceblue/20', 'text-arctic', 'font-bold');
+              p.classList.add('border-silver/15', 'bg-midnight/50', 'text-silver');
+            });
+            variantBtn.classList.add('border-glacier', 'bg-iceblue/20', 'text-arctic', 'font-bold');
+            variantBtn.classList.remove('border-silver/15', 'bg-midnight/50', 'text-silver');
+
+            const priceEl = card.querySelector(`[data-price-for="${fId}"]`);
+            const tagEl = card.querySelector(`[data-tag-for="${fId}"]`);
+            const addBtn = card.querySelector('.catalog-add-btn');
+            if (priceEl) priceEl.textContent = `$${price.toFixed(2)}`;
+            if (tagEl) tagEl.textContent = variantBtn.textContent.trim();
+            if (addBtn) addBtn.dataset.selectedVariant = vId;
+            return;
+          }
+
+          const addBtn = e.target.closest('.catalog-add-btn');
+          if (addBtn) {
+            addToCart(addBtn.dataset.addFlavor, addBtn.dataset.selectedVariant);
+            return;
+          }
+
+          const qvBtn = e.target.closest('.quick-view-trigger');
+          if (qvBtn) {
+            const flavor = FLAVORS.find(f => f.id === qvBtn.dataset.flavor) || FLAVORS[0];
+            openModal(`
+              <div class="space-y-5">
+                <div class="inline-block px-3 py-1 rounded-full text-[11px] font-heading uppercase tracking-widest" style="background:${flavor.primaryHex}26; color:${flavor.highlightHex}; border: 1px solid ${flavor.primaryHex}66;">
+                  ${flavor.edition}
+                </div>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-arctic">${flavor.name}</h3>
+                <p class="text-xs font-heading uppercase tracking-[0.22em]" style="color:${flavor.highlightHex}">${flavor.tagline}</p>
+                <p class="text-sm text-silver/85 leading-relaxed">${flavor.description}</p>
+                <div class="p-4 rounded-2xl bg-midnight/75 border border-silver/15 space-y-2 text-xs">
+                  <div class="text-glacier font-heading uppercase tracking-wider">Tasting Notes</div>
+                  <div class="text-arctic">${flavor.notes}</div>
+                  <div class="text-glacier font-heading uppercase tracking-wider pt-2">Ingredients</div>
+                  <div class="text-silver/80">${flavor.ingredients}</div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                  <button type="button" onclick="window._quickAdd('${flavor.id}', '330ml')" class="btn-ice py-3.5 rounded-xl text-xs uppercase">Add 330ml Can — $3.99</button>
+                  <button type="button" onclick="window._quickAdd('${flavor.id}', '500ml')" class="py-3.5 rounded-xl glass-panel hover:border-glacier text-xs font-heading uppercase tracking-wider text-arctic">Add 500ml Bottle — $4.99</button>
+                </div>
+              </div>
+            `);
+          }
+        });
+
+        window._quickAdd = (fId, vId) => {
+          addToCart(fId, vId);
+          closeModal();
+        };
+
+        // Cart Drawer Controls
+        document.getElementById('cart-trigger').addEventListener('click', openCartDrawer);
+        document.getElementById('close-cart').addEventListener('click', closeCartDrawer);
+        document.getElementById('cart-drawer-backdrop').addEventListener('click', closeCartDrawer);
+
+        document.getElementById('cart-items-container').addEventListener('click', e => {
+          const btn = e.target.closest('.cart-qty-btn');
+          if (!btn) return;
+          updateCartQty(btn.dataset.qtyKey, parseInt(btn.dataset.delta, 10));
+        });
+
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+          closeCartDrawer();
+          openModal(`
+            <div class="text-center space-y-4 py-4">
+              <div class="w-14 h-14 rounded-2xl bg-iceblue/20 border border-iceblue/40 flex items-center justify-center mx-auto text-glacier">
+                <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-metallic">DEMO ORDER RESERVED</h3>
+              <p class="text-sm text-silver/85 max-w-md mx-auto">
+                Thank you for experiencing COLDSTAR. This is a fictional concept showcase—no payment was processed and your cart remains saved locally for testing.
+              </p>
+            </div>
+          `);
+        });
+
+        // Contact & Legal Modals
+        document.getElementById('open-contact-modal').addEventListener('click', () => {
+          openModal(`
+            <form id="contact-demo-form" class="space-y-4">
+              <span class="text-xs font-heading uppercase tracking-[0.28em] text-glacier">Direct Inquiry</span>
+              <h3 class="font-display text-2xl font-bold text-arctic">CONTACT COLDSTAR</h3>
+              <div>
+                <label class="block text-xs text-silver mb-1.5">Full Name</label>
+                <input type="text" required placeholder="Alex Mercer" class="w-full px-4 py-3 rounded-xl bg-midnight/80 border border-silver/20 text-sm text-arctic focus:outline-none focus:border-iceblue" />
+              </div>
+              <div>
+                <label class="block text-xs text-silver mb-1.5">Email Address</label>
+                <input type="email" required placeholder="alex@studio.example" class="w-full px-4 py-3 rounded-xl bg-midnight/80 border border-silver/20 text-sm text-arctic focus:outline-none focus:border-iceblue" />
+              </div>
+              <div>
+                <label class="block text-xs text-silver mb-1.5">Message</label>
+                <textarea rows="3" required placeholder="Retail partnership or event inquiry..." class="w-full px-4 py-3 rounded-xl bg-midnight/80 border border-silver/20 text-sm text-arctic focus:outline-none focus:border-iceblue"></textarea>
+              </div>
+              <button type="submit" class="w-full btn-ice py-3.5 rounded-xl text-xs uppercase">Send Inquiry</button>
+            </form>
+          `);
+          const form = document.getElementById('contact-demo-form');
+          if (form) {
+            form.addEventListener('submit', ev => {
+              ev.preventDefault();
+              closeModal();
+              showToast('Inquiry received by COLDSTAR team');
+            });
+          }
+        });
+
+        document.querySelectorAll('.legal-trigger').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const isPrivacy = btn.dataset.legal === 'privacy';
+            openModal(`
+              <div class="space-y-4">
+                <span class="text-xs font-heading uppercase tracking-[0.28em] text-glacier">COLDSTAR Legal</span>
+                <h3 class="font-display text-2xl font-bold text-arctic">${isPrivacy ? 'PRIVACY POLICY' : 'TERMS & CONDITIONS'}</h3>
+                <p class="text-sm text-silver/85 leading-relaxed">
+                  ${isPrivacy
+                    ? 'COLDSTAR is a fictional beverage showcase. Cart items are stored solely in your browser localStorage and are never transmitted to external servers.'
+                    : 'All product names, flavors, pricing, and packaging visuals presented on this website are conceptual placeholders created for interactive design demonstration.'}
+                </p>
+              </div>
+            `);
+          });
+        });
+
+        document.getElementById('close-modal').addEventListener('click', closeModal);
+        document.getElementById('modal-backdrop').addEventListener('click', e => {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+      }
+
+      // -------------------------------------------------------
+      // 10. INITIALIZE APPLICATION ON WINDOW LOAD
+      // -------------------------------------------------------
+      window.addEventListener('load', () => {
+        if (window.lucide) lucide.createIcons();
+        initPreloader();
+        renderFlavorTabs();
+        renderCatalog('all');
+        renderCart();
+        init3DScene();
+        applyFlavor('original', false);
+        initScrollChoreography();
+        bindEvents();
+        if (isWebGLAvailable) animate();
+      });
+    })();
+  </script>
+</body>
+</html>

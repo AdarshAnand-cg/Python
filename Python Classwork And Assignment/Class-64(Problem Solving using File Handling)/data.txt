@@ -1,0 +1,9 @@
+Maths => 98
+Science => 97
+Social Science => 94
+English => 86
+Sanskrit => 100
+IT => 81
+
+The Total Marks : 475
+Percentage : 95.0

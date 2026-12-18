@@ -55,8 +55,6 @@ with open("destination.txt", "w", encoding="utf-8") as file9_2:
     file9_2.write(content)
 
 # Question-10
-# The question says the current directory is project/files.
-# From there, ../data/marks.txt reaches project/data/marks.txt.
 with open("Project/data/marks.txt", "r", encoding="utf-8") as file10:
     print(file10.read())
 
@@ -110,13 +108,11 @@ with open("student_marks.txt", "r", encoding="utf-8") as file14:
 # Question-15
 new_message = "Day 2: Learned file handling"
 
-# with open("diary.txt", "a", encoding="utf-8"):
-#     pass
-
 with open("diary.txt", "r", encoding="utf-8") as diary_file:
     old_content = diary_file.read()
 
 with open("diary.txt", "a", encoding="utf-8") as diary_file:
     if old_content != "" and not old_content.endswith("\n"):
         diary_file.write("\n")
-    diary_file.write(new_message + "\n")
+    diary_file.write(new_message)
+    
